@@ -1,0 +1,115 @@
+import { createTheme } from '@rneui/themed';
+
+export const rneTheme = createTheme({
+  lightColors: {
+    primary: '#2563EB',
+    secondary: '#10B981',
+    background: '#FFFFFF',
+    white: '#FFFFFF',
+    black: '#000000',
+    grey0: '#F9FAFB',
+    grey1: '#F3F4F6',
+    grey2: '#E5E7EB',
+    grey3: '#D1D5DB',
+    grey4: '#9CA3AF',
+    grey5: '#6B7280',
+    greyOutline: '#E5E7EB',
+    searchBg: '#F3F4F6',
+    success: '#10B981',
+    warning: '#F59E0B',
+    error: '#EF4444',
+    disabled: '#9CA3AF',
+  },
+  darkColors: {
+    primary: '#3B82F6',
+    secondary: '#34D399',
+    background: '#111827',
+    white: '#FFFFFF',
+    black: '#000000',
+    grey0: '#1F2937',
+    grey1: '#374151',
+    grey2: '#4B5563',
+    grey3: '#6B7280',
+    grey4: '#9CA3AF',
+    grey5: '#D1D5DB',
+    greyOutline: '#374151',
+    searchBg: '#1F2937',
+    success: '#34D399',
+    warning: '#FBBF24',
+    error: '#F87171',
+    disabled: '#6B7280',
+  },
+  mode: 'light',
+  spacing: {
+    xs: 4,
+    sm: 8,
+    md: 16,
+    lg: 24,
+    xl: 32,
+  },
+  components: {
+    Button: {
+      raised: true,
+      radius: 8,
+      titleStyle: {
+        fontWeight: '600',
+      },
+    },
+    Card: {
+      containerStyle: {
+        borderRadius: 12,
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+        elevation: 3,
+      },
+    },
+    Input: {
+      containerStyle: {
+        paddingHorizontal: 0,
+        marginBottom: 16,
+      },
+      inputStyle: {
+        fontSize: 16,
+        paddingVertical: 12,
+        paddingHorizontal: 16,
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: '#E5E7EB',
+      },
+      labelStyle: {
+        fontSize: 14,
+        fontWeight: '500',
+        color: '#374151',
+        marginBottom: 8,
+      },
+    },
+    Text: {
+      h1Style: {
+        fontSize: 32,
+        fontWeight: '700',
+        color: '#111827',
+      },
+      h2Style: {
+        fontSize: 24,
+        fontWeight: '600',
+        color: '#111827',
+      },
+      h3Style: {
+        fontSize: 20,
+        fontWeight: '600',
+        color: '#111827',
+      },
+      h4Style: {
+        fontSize: 18,
+        fontWeight: '500',
+        color: '#111827',
+      },
+      style: {
+        fontSize: 16,
+        color: '#374151',
+      },
+    },
+  },
+});

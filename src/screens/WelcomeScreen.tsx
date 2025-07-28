@@ -1,0 +1,192 @@
+import React from 'react';
+import { View, StyleSheet, ScrollView } from 'react-native';
+import { Text, Button, Icon } from '@rneui/themed';
+import { useNavigation } from '@react-navigation/native';
+import { useUserStore } from '../stores/userStore';
+import { theme } from '../constants/theme';
+
+const WelcomeScreen: React.FC = () => {
+  const navigation = useNavigation();
+  const { isOnboardingComplete } = useUserStore();
+
+  const handleGetStarted = () => {
+    if (isOnboardingComplete) {
+      // User has already onboarded, go directly to main app
+      navigation.navigate('Main' as never);
+    } else {
+      // User needs to onboard, go to onboarding screen
+      navigation.navigate('Onboarding' as never);
+    }
+  };
+
+  const handleStartOnboarding = () => {
+    navigation.navigate('Onboarding' as never);
+  };
+
+  return (
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <View style={styles.header}>
+        <Icon
+          name="flight"
+          size={80}
+          color={theme.colors.primary}
+          style={styles.logo}
+        />
+        <Text h1 style={styles.title}>
+          Welcome to MigrateAI
+        </Text>
+        <Text style={styles.subtitle}>
+          Your personal migration companion. Get step-by-step guidance for your
+          international move.
+        </Text>
+      </View>
+
+      <View style={styles.featuresContainer}>
+        <View style={styles.featureItem}>
+          <Icon
+            name="checklist"
+            size={32}
+            color={theme.colors.primary}
+            style={styles.featureIcon}
+          />
+          <View style={styles.featureText}>
+            <Text style={styles.featureTitle}>Personalized Checklists</Text>
+            <Text style={styles.featureDescription}>
+              Get customized checklists based on your specific migration journey
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.featureItem}>
+          <Icon
+            name="trending-up"
+            size={32}
+            color={theme.colors.primary}
+            style={styles.featureIcon}
+          />
+          <View style={styles.featureText}>
+            <Text style={styles.featureTitle}>Track Progress</Text>
+            <Text style={styles.featureDescription}>
+              Monitor your migration progress and stay on track
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.featureItem}>
+          <Icon
+            name="support-agent"
+            size={32}
+            color={theme.colors.primary}
+            style={styles.featureIcon}
+          />
+          <View style={styles.featureText}>
+            <Text style={styles.featureTitle}>Expert Guidance</Text>
+            <Text style={styles.featureDescription}>
+              Access expert tips and resources for a smooth transition
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.buttonContainer}>
+        <Button
+          title={isOnboardingComplete ? 'Continue to App' : 'Get Started'}
+          onPress={handleGetStarted}
+          containerStyle={styles.primaryButton}
+          buttonStyle={styles.primaryButtonStyle}
+        />
+
+        {isOnboardingComplete && (
+          <Button
+            title="Start New Onboarding"
+            type="outline"
+            onPress={handleStartOnboarding}
+            containerStyle={styles.secondaryButton}
+            buttonStyle={styles.secondaryButtonStyle}
+          />
+        )}
+      </View>
+    </ScrollView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: theme.colors.background,
+  },
+  content: {
+    padding: 24,
+    paddingBottom: 32,
+    minHeight: '100%',
+    justifyContent: 'space-between',
+  },
+  header: {
+    alignItems: 'center',
+    marginTop: 60,
+    marginBottom: 48,
+  },
+  logo: {
+    marginBottom: 24,
+  },
+  title: {
+    textAlign: 'center',
+    marginBottom: 16,
+    color: theme.colors.textPrimary,
+  },
+  subtitle: {
+    textAlign: 'center',
+    fontSize: 16,
+    lineHeight: 24,
+    color: theme.colors.textSecondary,
+    paddingHorizontal: 20,
+  },
+  featuresContainer: {
+    marginBottom: 48,
+  },
+  featureItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 24,
+    paddingHorizontal: 8,
+  },
+  featureIcon: {
+    marginRight: 16,
+    marginTop: 4,
+  },
+  featureText: {
+    flex: 1,
+  },
+  featureTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    marginBottom: 4,
+    color: theme.colors.textPrimary,
+  },
+  featureDescription: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: theme.colors.textSecondary,
+  },
+  buttonContainer: {
+    gap: 16,
+  },
+  primaryButton: {
+    marginBottom: 8,
+  },
+  primaryButtonStyle: {
+    backgroundColor: theme.colors.primary,
+    borderRadius: 12,
+    paddingVertical: 16,
+  },
+  secondaryButton: {
+    marginBottom: 8,
+  },
+  secondaryButtonStyle: {
+    borderColor: theme.colors.primary,
+    borderRadius: 12,
+    paddingVertical: 16,
+  },
+});
+
+export default WelcomeScreen;

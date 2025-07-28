@@ -4,8 +4,10 @@ import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Icon } from '@rneui/themed';
 import { RootStackParamList, MainTabParamList } from './types';
+import { useUserStore } from '../stores/userStore';
 
 // Screens
+import WelcomeScreen from '../screens/WelcomeScreen';
 import OnboardingScreen from '../screens/OnboardingScreen';
 import HomeScreen from '../screens/HomeScreen';
 import ChecklistsScreen from '../screens/ChecklistsScreen';
@@ -22,7 +24,7 @@ const MainTabNavigator: React.FC = () => {
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
-                     tabBarIcon: ({ focused, color, size }) => {
+        tabBarIcon: ({ color, size }) => {
           let iconName: string;
 
           switch (route.name) {
@@ -75,14 +77,21 @@ const MainTabNavigator: React.FC = () => {
 
 // Root Stack Navigator
 const RootNavigator: React.FC = () => {
+  const { isOnboardingComplete } = useUserStore();
+
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="Onboarding"
+        initialRouteName={isOnboardingComplete ? 'Welcome' : 'Welcome'}
         screenOptions={{
           headerShown: false,
         }}
       >
+        <Stack.Screen
+          name="Welcome"
+          component={WelcomeScreen}
+          options={{ headerShown: false }}
+        />
         <Stack.Screen
           name="Onboarding"
           component={OnboardingScreen}

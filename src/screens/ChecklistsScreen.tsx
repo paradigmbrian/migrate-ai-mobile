@@ -33,7 +33,7 @@ const ChecklistsScreen: React.FC = () => {
         day: 'numeric',
         year: 'numeric',
       });
-    } catch (error) {
+    } catch {
       return 'Unknown';
     }
   };

@@ -113,7 +113,7 @@ export const useUserStore = create<UserState>()(
         isAuthenticated: state.isAuthenticated,
         isOnboardingComplete: state.isOnboardingComplete,
       }),
-      onRehydrateStorage: () => (state) => {
+      onRehydrateStorage: () => state => {
         if (state && state.user) {
           // Convert date strings back to Date objects
           state.user = {

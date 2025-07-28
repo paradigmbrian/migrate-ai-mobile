@@ -274,7 +274,7 @@ export const useChecklistStore = create<ChecklistState>()(
         currentChecklist: state.currentChecklist,
         progressStats: state.progressStats,
       }),
-      onRehydrateStorage: () => (state) => {
+      onRehydrateStorage: () => state => {
         if (state) {
           // Convert date strings back to Date objects
           state.checklists = state.checklists.map(checklist => ({
@@ -283,10 +283,12 @@ export const useChecklistStore = create<ChecklistState>()(
             updatedAt: new Date(checklist.updatedAt),
             items: checklist.items.map(item => ({
               ...item,
-              completedAt: item.completedAt ? new Date(item.completedAt) : undefined,
+              completedAt: item.completedAt
+                ? new Date(item.completedAt)
+                : undefined,
             })),
           }));
-          
+
           if (state.currentChecklist) {
             state.currentChecklist = {
               ...state.currentChecklist,
@@ -294,7 +296,9 @@ export const useChecklistStore = create<ChecklistState>()(
               updatedAt: new Date(state.currentChecklist.updatedAt),
               items: state.currentChecklist.items.map(item => ({
                 ...item,
-                completedAt: item.completedAt ? new Date(item.completedAt) : undefined,
+                completedAt: item.completedAt
+                  ? new Date(item.completedAt)
+                  : undefined,
               })),
             };
           }

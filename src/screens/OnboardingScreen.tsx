@@ -77,8 +77,8 @@ const OnboardingScreen: React.FC = () => {
         addChecklist(checklist);
       }
 
-      // Navigate to main app
-      navigation.navigate('Main' as never);
+      // Navigate to welcome screen, which will then route to main app
+      navigation.navigate('Welcome' as never);
     } catch (error) {
       console.error('Error completing onboarding:', error);
       // In a real app, show error message to user

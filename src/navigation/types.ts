@@ -2,6 +2,7 @@ import { NavigatorScreenParams } from '@react-navigation/native';
 
 // Root Stack Navigator
 export type RootStackParamList = {
+  Welcome: undefined;
   Onboarding: undefined;
   Main: NavigatorScreenParams<MainTabParamList>;
   Checklist: { checklistId: string };
@@ -34,4 +35,13 @@ export interface OnboardingScreenProps {
 export interface MainScreenProps {
   navigation: any;
   route: any;
+}
+
+export interface ChecklistDetailScreenProps {
+  navigation: any;
+  route: {
+    params: {
+      checklistId: string;
+    };
+  };
 }

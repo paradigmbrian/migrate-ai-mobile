@@ -4,12 +4,13 @@ export interface UserProfile {
   email: string;
   firstName: string;
   lastName: string;
-  age: number;
-  maritalStatus: MaritalStatus;
-  profession: string;
-  dependents: number;
+  age?: number;
+  maritalStatus?: MaritalStatus;
+  profession?: string;
+  dependents?: number;
   originCountry: Country;
   destinationCountry: Country;
+  reasonForMoving: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -91,12 +92,55 @@ export interface ApiError {
 export interface OnboardingFormData {
   originCountry: string;
   destinationCountry: string;
+  reasonForMoving: string;
   firstName: string;
   lastName: string;
-  age: number;
-  maritalStatus: MaritalStatus;
-  profession: string;
-  dependents: number;
+  email: string;
+  age?: number;
+  maritalStatus?: MaritalStatus;
+  profession?: string;
+  dependents?: number;
+}
+
+// Moving Reason Types
+export interface MovingReason {
+  id: string;
+  label: string;
+  icon: string;
+  description?: string;
+}
+
+// Progress Tracking Types
+export interface ProgressStats {
+  totalChecklists: number;
+  completedItems: number;
+  totalItems: number;
+  overallProgress: number;
+  estimatedCompletionTime: number;
+  efficiency: number;
+}
+
+// Achievement Types
+export interface Achievement {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  color: string;
+  unlockedAt?: Date;
+  progress?: number;
+  maxProgress?: number;
+}
+
+// Notification Types
+export interface Notification {
+  id: string;
+  title: string;
+  message: string;
+  type: 'info' | 'success' | 'warning' | 'error';
+  read: boolean;
+  createdAt: Date;
+  actionUrl?: string;
 }
 
 // Component Props Types (using React Native Elements)

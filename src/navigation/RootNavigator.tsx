@@ -22,7 +22,7 @@ const MainTabNavigator: React.FC = () => {
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
-        tabBarIcon: ({ focused, color, size }) => {
+                     tabBarIcon: ({ focused, color, size }) => {
           let iconName: string;
 
           switch (route.name) {

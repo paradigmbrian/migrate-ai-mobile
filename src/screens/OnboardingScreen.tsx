@@ -1,14 +1,21 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
-import { Text, Button, Input, Card, Icon, Divider } from '@rneui/themed';
+import { Text, Button, Input, Icon, Divider } from '@rneui/themed';
 import { useNavigation } from '@react-navigation/native';
 import { OnboardingScreenProps } from '../navigation/types';
 import CountryDropdown from '../components/CountryDropdown';
 import { Country } from '../types';
+import { useUserStore } from '../stores/userStore';
+import { useChecklistStore } from '../stores/checklistStore';
+import { ChecklistService } from '../services/checklistService';
 
 const OnboardingScreen: React.FC = () => {
   const navigation = useNavigation<OnboardingScreenProps['navigation']>();
   const [currentStep, setCurrentStep] = useState(0);
+  const [isCreatingChecklist, setIsCreatingChecklist] = useState(false);
+
+  const { completeOnboarding, setLoading } = useUserStore();
+  const { addChecklist, setCreating } = useChecklistStore();
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -45,12 +52,40 @@ const OnboardingScreen: React.FC = () => {
     { id: 'other', label: 'Other', icon: 'more-horiz' },
   ];
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (currentStep < steps.length - 1) {
       setCurrentStep(currentStep + 1);
     } else {
-      // Navigate to main app when onboarding is complete
+      // Complete onboarding and create checklist
+      await handleCompleteOnboarding();
+    }
+  };
+
+  const handleCompleteOnboarding = async () => {
+    try {
+      setIsCreatingChecklist(true);
+      setLoading(true);
+      setCreating(true);
+
+      // Complete user onboarding
+      completeOnboarding(formData);
+
+      // Create personalized checklist
+      const user = useUserStore.getState().user;
+      if (user) {
+        const checklist = await ChecklistService.createChecklist(user);
+        addChecklist(checklist);
+      }
+
+      // Navigate to main app
       navigation.navigate('Main' as never);
+    } catch (error) {
+      console.error('Error completing onboarding:', error);
+      // In a real app, show error message to user
+    } finally {
+      setIsCreatingChecklist(false);
+      setLoading(false);
+      setCreating(false);
     }
   };
 
@@ -91,12 +126,13 @@ const OnboardingScreen: React.FC = () => {
           <View style={styles.formContainer}>
             <Text style={styles.reasonTitle}>Why are you moving?</Text>
             <View style={styles.reasonGrid}>
-              {movingReasons.map((reason) => (
+              {movingReasons.map(reason => (
                 <TouchableOpacity
                   key={reason.id}
                   style={[
                     styles.reasonCard,
-                    formData.reasonForMoving === reason.id && styles.reasonCardSelected,
+                    formData.reasonForMoving === reason.id &&
+                      styles.reasonCardSelected,
                   ]}
                   onPress={() =>
                     setFormData({ ...formData, reasonForMoving: reason.id })
@@ -105,13 +141,18 @@ const OnboardingScreen: React.FC = () => {
                   <Icon
                     name={reason.icon}
                     size={32}
-                    color={formData.reasonForMoving === reason.id ? '#FFFFFF' : '#2563EB'}
+                    color={
+                      formData.reasonForMoving === reason.id
+                        ? '#FFFFFF'
+                        : '#2563EB'
+                    }
                     style={styles.reasonIcon}
                   />
                   <Text
                     style={[
                       styles.reasonLabel,
-                      formData.reasonForMoving === reason.id && styles.reasonLabelSelected,
+                      formData.reasonForMoving === reason.id &&
+                        styles.reasonLabelSelected,
                     ]}
                   >
                     {reason.label}
@@ -199,6 +240,8 @@ const OnboardingScreen: React.FC = () => {
           title={currentStep === steps.length - 1 ? 'Create Checklist' : 'Next'}
           onPress={handleNext}
           containerStyle={styles.nextButton}
+          loading={isCreatingChecklist}
+          disabled={isCreatingChecklist}
         />
       </View>
     </ScrollView>
@@ -247,27 +290,7 @@ const styles = StyleSheet.create({
   divider: {
     marginVertical: 24,
   },
-  card: {
-    borderRadius: 12,
-    padding: 24,
-    marginHorizontal: 0,
-  },
-  icon: {
-    marginBottom: 24,
-  },
-  cardTitle: {
-    textAlign: 'center',
-    marginBottom: 8,
-  },
-  cardSubtitle: {
-    textAlign: 'center',
-    marginBottom: 16,
-    opacity: 0.7,
-  },
-  description: {
-    textAlign: 'center',
-    lineHeight: 24,
-  },
+
   formContainer: {
     marginVertical: 24,
   },

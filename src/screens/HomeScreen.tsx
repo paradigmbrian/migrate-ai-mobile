@@ -3,9 +3,13 @@ import { View, StyleSheet, ScrollView } from 'react-native';
 import { Text, Card, Button, Icon } from '@rneui/themed';
 import { useNavigation } from '@react-navigation/native';
 import { MainScreenProps } from '../navigation/types';
+import { useUserStore } from '../stores/userStore';
+import { useChecklistStore } from '../stores/checklistStore';
 
 const HomeScreen: React.FC = () => {
   const navigation = useNavigation<MainScreenProps['navigation']>();
+  const { user } = useUserStore();
+  const { checklists, progressStats } = useChecklistStore();
 
   const handleCreateChecklist = () => {
     // Navigate to onboarding to create a new checklist
@@ -20,7 +24,7 @@ const HomeScreen: React.FC = () => {
     <ScrollView style={styles.container}>
       <View style={styles.header}>
         <Text h2 style={styles.title}>
-          Welcome to Migrate
+          Welcome back, {user?.firstName || 'there'}!
         </Text>
         <Text style={styles.subtitle}>
           Your personalized migration journey starts here
@@ -65,20 +69,37 @@ const HomeScreen: React.FC = () => {
         {/* Recent Activity */}
         <Card containerStyle={styles.card}>
           <Card.Title>Recent Activity</Card.Title>
-          <View style={styles.activityItem}>
-            <Icon name="check-circle" color="#10B981" size={24} />
-            <View style={styles.activityContent}>
-              <Text style={styles.activityTitle}>Visa Application Started</Text>
-              <Text style={styles.activitySubtitle}>2 days ago</Text>
-            </View>
-          </View>
-          <View style={styles.activityItem}>
-            <Icon name="schedule" color="#F59E0B" size={24} />
-            <View style={styles.activityContent}>
-              <Text style={styles.activityTitle}>Document Collection</Text>
-              <Text style={styles.activitySubtitle}>In progress</Text>
-            </View>
-          </View>
+          {checklists.length > 0 ? (
+            <>
+              <View style={styles.activityItem}>
+                <Icon name="assignment" color="#2563EB" size={24} />
+                <View style={styles.activityContent}>
+                  <Text style={styles.activityTitle}>
+                    {checklists[0].originCountry.name} →{' '}
+                    {checklists[0].destinationCountry.name}
+                  </Text>
+                  <Text style={styles.activitySubtitle}>
+                    {checklists[0].progress}% complete
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.activityItem}>
+                <Icon name="check-circle" color="#10B981" size={24} />
+                <View style={styles.activityContent}>
+                  <Text style={styles.activityTitle}>
+                    {progressStats.completedItems} items completed
+                  </Text>
+                  <Text style={styles.activitySubtitle}>
+                    {progressStats.totalItems} total items
+                  </Text>
+                </View>
+              </View>
+            </>
+          ) : (
+            <Text style={styles.noActivityText}>
+              No checklists yet. Create your first one to get started!
+            </Text>
+          )}
         </Card>
 
         {/* Tips */}
@@ -152,6 +173,12 @@ const styles = StyleSheet.create({
   tipText: {
     lineHeight: 24,
     fontSize: 16,
+  },
+  noActivityText: {
+    textAlign: 'center',
+    opacity: 0.7,
+    fontSize: 16,
+    fontStyle: 'italic',
   },
 });
 

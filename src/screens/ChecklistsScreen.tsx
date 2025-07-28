@@ -1,55 +1,13 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { Text, Card, Button, Icon, FAB } from '@rneui/themed';
 import { useNavigation } from '@react-navigation/native';
 import { MainScreenProps } from '../navigation/types';
-import { Checklist } from '../types';
+import { useChecklistStore } from '../stores/checklistStore';
 
 const ChecklistsScreen: React.FC = () => {
   const navigation = useNavigation<MainScreenProps['navigation']>();
-  const [checklists] = useState<Checklist[]>([
-    {
-      id: '1',
-      userId: 'user1',
-      originCountry: {
-        code: 'US',
-        name: 'United States',
-        flag: '🇺🇸',
-        region: 'North America',
-      },
-      destinationCountry: {
-        code: 'CA',
-        name: 'Canada',
-        flag: '🇨🇦',
-        region: 'North America',
-      },
-      items: [],
-      progress: 65,
-      totalItems: 20,
-      completedItems: 13,
-      estimatedCompletionTime: 45,
-      createdAt: new Date('2024-01-15'),
-      updatedAt: new Date('2024-01-20'),
-    },
-    {
-      id: '2',
-      userId: 'user1',
-      originCountry: { code: 'IN', name: 'India', flag: '🇮🇳', region: 'Asia' },
-      destinationCountry: {
-        code: 'AU',
-        name: 'Australia',
-        flag: '🇦🇺',
-        region: 'Oceania',
-      },
-      items: [],
-      progress: 25,
-      totalItems: 18,
-      completedItems: 4,
-      estimatedCompletionTime: 90,
-      createdAt: new Date('2024-01-10'),
-      updatedAt: new Date('2024-01-18'),
-    },
-  ]);
+  const { checklists } = useChecklistStore();
 
   const handleCreateChecklist = () => {
     navigation.navigate('Onboarding' as never);
@@ -65,12 +23,19 @@ const ChecklistsScreen: React.FC = () => {
     return '#EF4444';
   };
 
-  const formatDate = (date: Date) => {
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    });
+  const formatDate = (date: Date | string | undefined) => {
+    if (!date) return 'Unknown';
+
+    try {
+      const dateObj = typeof date === 'string' ? new Date(date) : date;
+      return dateObj.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      });
+    } catch (error) {
+      return 'Unknown';
+    }
   };
 
   return (

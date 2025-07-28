@@ -3,16 +3,16 @@ import { View, StyleSheet, ScrollView } from 'react-native';
 import { Text, Card, Icon, Button } from '@rneui/themed';
 import { useNavigation } from '@react-navigation/native';
 import { MainScreenProps } from '../navigation/types';
+import { useChecklistStore } from '../stores/checklistStore';
 
 const ProgressScreen: React.FC = () => {
   const navigation = useNavigation<MainScreenProps['navigation']>();
+  const { progressStats } = useChecklistStore();
 
-  const overallProgress = 65;
-  const totalChecklists = 2;
-  const completedItems = 17;
-  const totalItems = 38;
-
-
+  const overallProgress = progressStats.overallProgress;
+  const totalChecklists = progressStats.totalChecklists;
+  const completedItems = progressStats.completedItems;
+  const totalItems = progressStats.totalItems;
 
   const getProgressMessage = (progress: number) => {
     if (progress >= 80) return "Excellent progress! You're almost there.";

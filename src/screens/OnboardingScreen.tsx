@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import { Text, Button, Input, Card, Icon, Divider } from '@rneui/themed';
+import CountryDropdown from '../components/CountryDropdown';
+import { Country } from '../types';
+import { colors, spacing, borderRadius } from '../constants/theme';
 
 const OnboardingScreen: React.FC = () => {
   const [currentStep, setCurrentStep] = useState(0);
@@ -51,7 +54,7 @@ const OnboardingScreen: React.FC = () => {
               name={steps[0].icon}
               type="material"
               size={64}
-              color="#2563EB"
+              color={colors.primary}
               style={styles.icon}
             />
             <Text h3 style={styles.cardTitle}>
@@ -75,7 +78,7 @@ const OnboardingScreen: React.FC = () => {
                 setFormData({ ...formData, firstName: text })
               }
               placeholder="Enter your first name"
-              leftIcon={<Icon name="person" size={20} color="#6B7280" />}
+              leftIcon={<Icon name="person" size={20} color={colors.gray500} />}
             />
             <Input
               label="Last Name"
@@ -84,7 +87,7 @@ const OnboardingScreen: React.FC = () => {
                 setFormData({ ...formData, lastName: text })
               }
               placeholder="Enter your last name"
-              leftIcon={<Icon name="person" size={20} color="#6B7280" />}
+              leftIcon={<Icon name="person" size={20} color={colors.gray500} />}
             />
             <Input
               label="Email"
@@ -92,7 +95,7 @@ const OnboardingScreen: React.FC = () => {
               onChangeText={text => setFormData({ ...formData, email: text })}
               placeholder="Enter your email"
               keyboardType="email-address"
-              leftIcon={<Icon name="email" size={20} color="#6B7280" />}
+              leftIcon={<Icon name="email" size={20} color={colors.gray500} />}
             />
           </View>
         );
@@ -100,23 +103,23 @@ const OnboardingScreen: React.FC = () => {
       case 2:
         return (
           <View style={styles.formContainer}>
-            <Input
+            <CountryDropdown
               label="Moving From"
               value={formData.originCountry}
-              onChangeText={text =>
-                setFormData({ ...formData, originCountry: text })
+              onSelect={(country: Country) =>
+                setFormData({ ...formData, originCountry: country.code })
               }
               placeholder="Select your current country"
-              leftIcon={<Icon name="location-on" size={20} color="#6B7280" />}
+              leftIconName="location-on"
             />
-            <Input
+            <CountryDropdown
               label="Moving To"
               value={formData.destinationCountry}
-              onChangeText={text =>
-                setFormData({ ...formData, destinationCountry: text })
+              onSelect={(country: Country) =>
+                setFormData({ ...formData, destinationCountry: country.code })
               }
               placeholder="Select your destination country"
-              leftIcon={<Icon name="flight" size={20} color="#6B7280" />}
+              leftIconName="flight"
             />
           </View>
         );
@@ -175,19 +178,19 @@ const OnboardingScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.white,
   },
   content: {
-    padding: 20,
-    paddingBottom: 40,
+    padding: spacing.lg,
+    paddingBottom: spacing.xl,
   },
   header: {
     alignItems: 'center',
-    marginBottom: 30,
+    marginBottom: spacing.xl,
   },
   title: {
     textAlign: 'center',
-    marginBottom: 10,
+    marginBottom: spacing.sm,
   },
   subtitle: {
     textAlign: 'center',
@@ -197,38 +200,38 @@ const styles = StyleSheet.create({
   progressContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginBottom: 20,
+    marginBottom: spacing.lg,
   },
   progressDot: {
     width: 12,
     height: 12,
     borderRadius: 6,
-    marginHorizontal: 4,
+    marginHorizontal: spacing.xs,
   },
   progressDotActive: {
-    backgroundColor: '#2563EB',
+    backgroundColor: colors.primary,
   },
   progressDotInactive: {
-    backgroundColor: '#E5E7EB',
+    backgroundColor: colors.gray200,
   },
   divider: {
-    marginVertical: 20,
+    marginVertical: spacing.lg,
   },
   card: {
-    borderRadius: 12,
-    padding: 20,
+    borderRadius: borderRadius.lg,
+    padding: spacing.lg,
     marginHorizontal: 0,
   },
   icon: {
-    marginBottom: 20,
+    marginBottom: spacing.lg,
   },
   cardTitle: {
     textAlign: 'center',
-    marginBottom: 10,
+    marginBottom: spacing.sm,
   },
   cardSubtitle: {
     textAlign: 'center',
-    marginBottom: 15,
+    marginBottom: spacing.md,
     opacity: 0.7,
   },
   description: {
@@ -236,16 +239,16 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
   formContainer: {
-    marginVertical: 20,
+    marginVertical: spacing.lg,
   },
   buttonContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 30,
+    marginTop: spacing.xl,
   },
   backButton: {
     flex: 1,
-    marginRight: 10,
+    marginRight: spacing.sm,
   },
   nextButton: {
     flex: 2,

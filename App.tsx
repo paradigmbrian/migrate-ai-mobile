@@ -1,12 +1,12 @@
 import { StatusBar } from 'expo-status-bar';
 import { ThemeProvider } from '@rneui/themed';
 import { rneTheme } from './src/constants/rneTheme';
-import OnboardingScreen from './src/screens/OnboardingScreen';
+import RootNavigator from './src/navigation/RootNavigator';
 
 export default function App() {
   return (
     <ThemeProvider theme={rneTheme}>
-      <OnboardingScreen />
+      <RootNavigator />
       <StatusBar style="auto" />
     </ThemeProvider>
   );

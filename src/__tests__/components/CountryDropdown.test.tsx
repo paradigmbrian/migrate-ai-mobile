@@ -1,7 +1,6 @@
 import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import CountryDropdown from '../../components/CountryDropdown';
-import { Country } from '../../types';
 
 describe('CountryDropdown', () => {
   const mockOnSelect = jest.fn();

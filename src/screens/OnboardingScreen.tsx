@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { Text, Button, Input, Card, Icon, Divider } from '@rneui/themed';
+import { useNavigation } from '@react-navigation/native';
+import { OnboardingScreenProps } from '../navigation/types';
 import CountryDropdown from '../components/CountryDropdown';
 import { Country } from '../types';
-import { colors, spacing, borderRadius } from '../constants/theme';
 
 const OnboardingScreen: React.FC = () => {
+  const navigation = useNavigation<OnboardingScreenProps['navigation']>();
   const [currentStep, setCurrentStep] = useState(0);
   const [formData, setFormData] = useState({
     firstName: '',
@@ -13,29 +15,42 @@ const OnboardingScreen: React.FC = () => {
     email: '',
     originCountry: '',
     destinationCountry: '',
+    reasonForMoving: '',
   });
 
   const steps = [
     {
-      title: 'Welcome to Migrate',
-      subtitle: "Let's get started with your migration journey",
-      icon: 'flight-takeoff',
+      title: 'Migration Details',
+      subtitle: 'Where are you moving from and where are you going?',
+      icon: 'map',
+    },
+    {
+      title: 'Reason for Moving',
+      subtitle: 'Why are you moving?',
+      icon: 'question-answer',
     },
     {
       title: 'Personal Information',
       subtitle: 'Tell us about yourself',
       icon: 'person',
     },
-    {
-      title: 'Migration Details',
-      subtitle: 'Where are you moving from and to?',
-      icon: 'map',
-    },
+  ];
+
+  const movingReasons = [
+    { id: 'work', label: 'Work', icon: 'work' },
+    { id: 'family', label: 'Family', icon: 'family-restroom' },
+    { id: 'education', label: 'Education', icon: 'school' },
+    { id: 'retirement', label: 'Retirement', icon: 'elderly' },
+    { id: 'adventure', label: 'Adventure/Lifestyle', icon: 'explore' },
+    { id: 'other', label: 'Other', icon: 'more-horiz' },
   ];
 
   const handleNext = () => {
     if (currentStep < steps.length - 1) {
       setCurrentStep(currentStep + 1);
+    } else {
+      // Navigate to main app when onboarding is complete
+      navigation.navigate('Main' as never);
     }
   };
 
@@ -48,59 +63,6 @@ const OnboardingScreen: React.FC = () => {
   const renderStepContent = () => {
     switch (currentStep) {
       case 0:
-        return (
-          <Card containerStyle={styles.card}>
-            <Icon
-              name={steps[0].icon}
-              type="material"
-              size={64}
-              color={colors.primary}
-              style={styles.icon}
-            />
-            <Text h3 style={styles.cardTitle}>
-              {steps[0].title}
-            </Text>
-            <Text style={styles.cardSubtitle}>{steps[0].subtitle}</Text>
-            <Text style={styles.description}>
-              We'll help you create a personalized checklist for your
-              international move.
-            </Text>
-          </Card>
-        );
-
-      case 1:
-        return (
-          <View style={styles.formContainer}>
-            <Input
-              label="First Name"
-              value={formData.firstName}
-              onChangeText={text =>
-                setFormData({ ...formData, firstName: text })
-              }
-              placeholder="Enter your first name"
-              leftIcon={<Icon name="person" size={20} color={colors.gray500} />}
-            />
-            <Input
-              label="Last Name"
-              value={formData.lastName}
-              onChangeText={text =>
-                setFormData({ ...formData, lastName: text })
-              }
-              placeholder="Enter your last name"
-              leftIcon={<Icon name="person" size={20} color={colors.gray500} />}
-            />
-            <Input
-              label="Email"
-              value={formData.email}
-              onChangeText={text => setFormData({ ...formData, email: text })}
-              placeholder="Enter your email"
-              keyboardType="email-address"
-              leftIcon={<Icon name="email" size={20} color={colors.gray500} />}
-            />
-          </View>
-        );
-
-      case 2:
         return (
           <View style={styles.formContainer}>
             <CountryDropdown
@@ -120,6 +82,74 @@ const OnboardingScreen: React.FC = () => {
               }
               placeholder="Select your destination country"
               leftIconName="flight"
+            />
+          </View>
+        );
+
+      case 1:
+        return (
+          <View style={styles.formContainer}>
+            <Text style={styles.reasonTitle}>Why are you moving?</Text>
+            <View style={styles.reasonGrid}>
+              {movingReasons.map((reason) => (
+                <TouchableOpacity
+                  key={reason.id}
+                  style={[
+                    styles.reasonCard,
+                    formData.reasonForMoving === reason.id && styles.reasonCardSelected,
+                  ]}
+                  onPress={() =>
+                    setFormData({ ...formData, reasonForMoving: reason.id })
+                  }
+                >
+                  <Icon
+                    name={reason.icon}
+                    size={32}
+                    color={formData.reasonForMoving === reason.id ? '#FFFFFF' : '#2563EB'}
+                    style={styles.reasonIcon}
+                  />
+                  <Text
+                    style={[
+                      styles.reasonLabel,
+                      formData.reasonForMoving === reason.id && styles.reasonLabelSelected,
+                    ]}
+                  >
+                    {reason.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+        );
+
+      case 2:
+        return (
+          <View style={styles.formContainer}>
+            <Input
+              label="First Name"
+              value={formData.firstName}
+              onChangeText={text =>
+                setFormData({ ...formData, firstName: text })
+              }
+              placeholder="Enter your first name"
+              leftIcon={<Icon name="person" size={20} color="#6B7280" />}
+            />
+            <Input
+              label="Last Name"
+              value={formData.lastName}
+              onChangeText={text =>
+                setFormData({ ...formData, lastName: text })
+              }
+              placeholder="Enter your last name"
+              leftIcon={<Icon name="person" size={20} color="#6B7280" />}
+            />
+            <Input
+              label="Email"
+              value={formData.email}
+              onChangeText={text => setFormData({ ...formData, email: text })}
+              placeholder="Enter your email"
+              keyboardType="email-address"
+              leftIcon={<Icon name="email" size={20} color="#6B7280" />}
             />
           </View>
         );
@@ -178,19 +208,19 @@ const OnboardingScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.white,
+    backgroundColor: '#FFFFFF',
   },
   content: {
-    padding: spacing.lg,
-    paddingBottom: spacing.xl,
+    padding: 24,
+    paddingBottom: 32,
   },
   header: {
     alignItems: 'center',
-    marginBottom: spacing.xl,
+    marginBottom: 32,
   },
   title: {
     textAlign: 'center',
-    marginBottom: spacing.sm,
+    marginBottom: 8,
   },
   subtitle: {
     textAlign: 'center',
@@ -200,38 +230,38 @@ const styles = StyleSheet.create({
   progressContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginBottom: spacing.lg,
+    marginBottom: 24,
   },
   progressDot: {
     width: 12,
     height: 12,
     borderRadius: 6,
-    marginHorizontal: spacing.xs,
+    marginHorizontal: 4,
   },
   progressDotActive: {
-    backgroundColor: colors.primary,
+    backgroundColor: '#2563EB',
   },
   progressDotInactive: {
-    backgroundColor: colors.gray200,
+    backgroundColor: '#E5E7EB',
   },
   divider: {
-    marginVertical: spacing.lg,
+    marginVertical: 24,
   },
   card: {
-    borderRadius: borderRadius.lg,
-    padding: spacing.lg,
+    borderRadius: 12,
+    padding: 24,
     marginHorizontal: 0,
   },
   icon: {
-    marginBottom: spacing.lg,
+    marginBottom: 24,
   },
   cardTitle: {
     textAlign: 'center',
-    marginBottom: spacing.sm,
+    marginBottom: 8,
   },
   cardSubtitle: {
     textAlign: 'center',
-    marginBottom: spacing.md,
+    marginBottom: 16,
     opacity: 0.7,
   },
   description: {
@@ -239,19 +269,56 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
   formContainer: {
-    marginVertical: spacing.lg,
+    marginVertical: 24,
   },
   buttonContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: spacing.xl,
+    marginTop: 32,
   },
   backButton: {
     flex: 1,
-    marginRight: spacing.sm,
+    marginRight: 8,
   },
   nextButton: {
     flex: 2,
+  },
+  reasonTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  reasonGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  reasonCard: {
+    width: '48%',
+    backgroundColor: '#F9FAFB',
+    borderRadius: 12,
+    padding: 20,
+    alignItems: 'center',
+    marginBottom: 12,
+    borderWidth: 2,
+    borderColor: '#E5E7EB',
+  },
+  reasonCardSelected: {
+    backgroundColor: '#2563EB',
+    borderColor: '#2563EB',
+  },
+  reasonIcon: {
+    marginBottom: 8,
+  },
+  reasonLabel: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#374151',
+    textAlign: 'center',
+  },
+  reasonLabelSelected: {
+    color: '#FFFFFF',
   },
 });
 

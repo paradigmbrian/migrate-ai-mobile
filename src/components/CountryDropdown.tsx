@@ -3,11 +3,10 @@ import {
   View,
   StyleSheet,
   Modal,
-  TouchableOpacity,
   FlatList,
+  TouchableOpacity,
 } from 'react-native';
-import { Text, Input, Icon } from '@rneui/themed';
-import { colors, typography, spacing, borderRadius } from '../constants/theme';
+import { Input, Text, Icon, Button } from '@rneui/themed';
 import { Country } from '../types';
 
 interface CountryDropdownProps {
@@ -16,13 +15,12 @@ interface CountryDropdownProps {
   onSelect: (country: Country) => void;
   placeholder: string;
   leftIconName?: string;
-  errorMessage?: string;
 }
 
-const popularCountries: Country[] = [
+const countries: Country[] = [
   { code: 'US', name: 'United States', flag: '🇺🇸', region: 'North America' },
   { code: 'CA', name: 'Canada', flag: '🇨🇦', region: 'North America' },
-  { code: 'GB', name: 'United Kingdom', flag: '🇬🇧', region: 'Europe' },
+  { code: 'UK', name: 'United Kingdom', flag: '🇬🇧', region: 'Europe' },
   { code: 'AU', name: 'Australia', flag: '🇦🇺', region: 'Oceania' },
   { code: 'DE', name: 'Germany', flag: '🇩🇪', region: 'Europe' },
   { code: 'FR', name: 'France', flag: '🇫🇷', region: 'Europe' },
@@ -31,10 +29,329 @@ const popularCountries: Country[] = [
   { code: 'NO', name: 'Norway', flag: '🇳🇴', region: 'Europe' },
   { code: 'DK', name: 'Denmark', flag: '🇩🇰', region: 'Europe' },
   { code: 'CH', name: 'Switzerland', flag: '🇨🇭', region: 'Europe' },
+  { code: 'AT', name: 'Austria', flag: '🇦🇹', region: 'Europe' },
+  { code: 'BE', name: 'Belgium', flag: '🇧🇪', region: 'Europe' },
+  { code: 'IE', name: 'Ireland', flag: '🇮🇪', region: 'Europe' },
   { code: 'NZ', name: 'New Zealand', flag: '🇳🇿', region: 'Oceania' },
   { code: 'SG', name: 'Singapore', flag: '🇸🇬', region: 'Asia' },
   { code: 'JP', name: 'Japan', flag: '🇯🇵', region: 'Asia' },
   { code: 'KR', name: 'South Korea', flag: '🇰🇷', region: 'Asia' },
+  { code: 'IN', name: 'India', flag: '🇮🇳', region: 'Asia' },
+  { code: 'CN', name: 'China', flag: '🇨🇳', region: 'Asia' },
+  { code: 'BR', name: 'Brazil', flag: '🇧🇷', region: 'South America' },
+  { code: 'MX', name: 'Mexico', flag: '🇲🇽', region: 'North America' },
+  { code: 'AR', name: 'Argentina', flag: '🇦🇷', region: 'South America' },
+  { code: 'ZA', name: 'South Africa', flag: '🇿🇦', region: 'Africa' },
+  { code: 'NG', name: 'Nigeria', flag: '🇳🇬', region: 'Africa' },
+  { code: 'EG', name: 'Egypt', flag: '🇪🇬', region: 'Africa' },
+  { code: 'KE', name: 'Kenya', flag: '🇰🇪', region: 'Africa' },
+  { code: 'MA', name: 'Morocco', flag: '🇲🇦', region: 'Africa' },
+  { code: 'TR', name: 'Turkey', flag: '🇹🇷', region: 'Europe' },
+  { code: 'IL', name: 'Israel', flag: '🇮🇱', region: 'Asia' },
+  { code: 'AE', name: 'United Arab Emirates', flag: '🇦🇪', region: 'Asia' },
+  { code: 'SA', name: 'Saudi Arabia', flag: '🇸🇦', region: 'Asia' },
+  { code: 'QA', name: 'Qatar', flag: '🇶🇦', region: 'Asia' },
+  { code: 'KW', name: 'Kuwait', flag: '🇰🇼', region: 'Asia' },
+  { code: 'BH', name: 'Bahrain', flag: '🇧🇭', region: 'Asia' },
+  { code: 'OM', name: 'Oman', flag: '🇴🇲', region: 'Asia' },
+  { code: 'JO', name: 'Jordan', flag: '🇯🇴', region: 'Asia' },
+  { code: 'LB', name: 'Lebanon', flag: '🇱🇧', region: 'Asia' },
+  { code: 'CY', name: 'Cyprus', flag: '🇨🇾', region: 'Europe' },
+  { code: 'MT', name: 'Malta', flag: '🇲🇹', region: 'Europe' },
+  { code: 'IS', name: 'Iceland', flag: '🇮🇸', region: 'Europe' },
+  { code: 'FI', name: 'Finland', flag: '🇫🇮', region: 'Europe' },
+  { code: 'PL', name: 'Poland', flag: '🇵🇱', region: 'Europe' },
+  { code: 'CZ', name: 'Czech Republic', flag: '🇨🇿', region: 'Europe' },
+  { code: 'HU', name: 'Hungary', flag: '🇭🇺', region: 'Europe' },
+  { code: 'RO', name: 'Romania', flag: '🇷🇴', region: 'Europe' },
+  { code: 'BG', name: 'Bulgaria', flag: '🇧🇬', region: 'Europe' },
+  { code: 'HR', name: 'Croatia', flag: '🇭🇷', region: 'Europe' },
+  { code: 'SI', name: 'Slovenia', flag: '🇸🇮', region: 'Europe' },
+  { code: 'SK', name: 'Slovakia', flag: '🇸🇰', region: 'Europe' },
+  { code: 'LT', name: 'Lithuania', flag: '🇱🇹', region: 'Europe' },
+  { code: 'LV', name: 'Latvia', flag: '🇱🇻', region: 'Europe' },
+  { code: 'EE', name: 'Estonia', flag: '🇪🇪', region: 'Europe' },
+  { code: 'GR', name: 'Greece', flag: '🇬🇷', region: 'Europe' },
+  { code: 'PT', name: 'Portugal', flag: '🇵🇹', region: 'Europe' },
+  { code: 'ES', name: 'Spain', flag: '🇪🇸', region: 'Europe' },
+  { code: 'IT', name: 'Italy', flag: '🇮🇹', region: 'Europe' },
+  { code: 'RU', name: 'Russia', flag: '🇷🇺', region: 'Europe' },
+  { code: 'UA', name: 'Ukraine', flag: '🇺🇦', region: 'Europe' },
+  { code: 'BY', name: 'Belarus', flag: '🇧🇾', region: 'Europe' },
+  { code: 'MD', name: 'Moldova', flag: '🇲🇩', region: 'Europe' },
+  { code: 'GE', name: 'Georgia', flag: '🇬🇪', region: 'Europe' },
+  { code: 'AM', name: 'Armenia', flag: '🇦🇲', region: 'Europe' },
+  { code: 'AZ', name: 'Azerbaijan', flag: '🇦🇿', region: 'Europe' },
+  { code: 'KZ', name: 'Kazakhstan', flag: '🇰🇿', region: 'Asia' },
+  { code: 'UZ', name: 'Uzbekistan', flag: '🇺🇿', region: 'Asia' },
+  { code: 'KG', name: 'Kyrgyzstan', flag: '🇰🇬', region: 'Asia' },
+  { code: 'TJ', name: 'Tajikistan', flag: '🇹🇯', region: 'Asia' },
+  { code: 'TM', name: 'Turkmenistan', flag: '🇹🇲', region: 'Asia' },
+  { code: 'MN', name: 'Mongolia', flag: '🇲🇳', region: 'Asia' },
+  { code: 'VN', name: 'Vietnam', flag: '🇻🇳', region: 'Asia' },
+  { code: 'TH', name: 'Thailand', flag: '🇹🇭', region: 'Asia' },
+  { code: 'MY', name: 'Malaysia', flag: '🇲🇾', region: 'Asia' },
+  { code: 'ID', name: 'Indonesia', flag: '🇮🇩', region: 'Asia' },
+  { code: 'PH', name: 'Philippines', flag: '🇵🇭', region: 'Asia' },
+  { code: 'MM', name: 'Myanmar', flag: '🇲🇲', region: 'Asia' },
+  { code: 'LA', name: 'Laos', flag: '🇱🇦', region: 'Asia' },
+  { code: 'KH', name: 'Cambodia', flag: '🇰🇭', region: 'Asia' },
+  { code: 'BD', name: 'Bangladesh', flag: '🇧🇩', region: 'Asia' },
+  { code: 'PK', name: 'Pakistan', flag: '🇵🇰', region: 'Asia' },
+  { code: 'LK', name: 'Sri Lanka', flag: '🇱🇰', region: 'Asia' },
+  { code: 'NP', name: 'Nepal', flag: '🇳🇵', region: 'Asia' },
+  { code: 'BT', name: 'Bhutan', flag: '🇧🇹', region: 'Asia' },
+  { code: 'MV', name: 'Maldives', flag: '🇲🇻', region: 'Asia' },
+  { code: 'AF', name: 'Afghanistan', flag: '🇦🇫', region: 'Asia' },
+  { code: 'IR', name: 'Iran', flag: '🇮🇷', region: 'Asia' },
+  { code: 'IQ', name: 'Iraq', flag: '🇮🇶', region: 'Asia' },
+  { code: 'SY', name: 'Syria', flag: '🇸🇾', region: 'Asia' },
+  { code: 'YE', name: 'Yemen', flag: '🇾🇪', region: 'Asia' },
+  { code: 'PS', name: 'Palestine', flag: '🇵🇸', region: 'Asia' },
+  { code: 'CL', name: 'Chile', flag: '🇨🇱', region: 'South America' },
+  { code: 'PE', name: 'Peru', flag: '🇵🇪', region: 'South America' },
+  { code: 'CO', name: 'Colombia', flag: '🇨🇴', region: 'South America' },
+  { code: 'VE', name: 'Venezuela', flag: '🇻🇪', region: 'South America' },
+  { code: 'EC', name: 'Ecuador', flag: '🇪🇨', region: 'South America' },
+  { code: 'BO', name: 'Bolivia', flag: '🇧🇴', region: 'South America' },
+  { code: 'PY', name: 'Paraguay', flag: '🇵🇾', region: 'South America' },
+  { code: 'UY', name: 'Uruguay', flag: '🇺🇾', region: 'South America' },
+  { code: 'GY', name: 'Guyana', flag: '🇬🇾', region: 'South America' },
+  { code: 'SR', name: 'Suriname', flag: '🇸🇷', region: 'South America' },
+  { code: 'GF', name: 'French Guiana', flag: '🇬🇫', region: 'South America' },
+  { code: 'FK', name: 'Falkland Islands', flag: '🇫🇰', region: 'South America' },
+  { code: 'GT', name: 'Guatemala', flag: '🇬🇹', region: 'North America' },
+  { code: 'BZ', name: 'Belize', flag: '🇧🇿', region: 'North America' },
+  { code: 'SV', name: 'El Salvador', flag: '🇸🇻', region: 'North America' },
+  { code: 'HN', name: 'Honduras', flag: '🇭🇳', region: 'North America' },
+  { code: 'NI', name: 'Nicaragua', flag: '🇳🇮', region: 'North America' },
+  { code: 'CR', name: 'Costa Rica', flag: '🇨🇷', region: 'North America' },
+  { code: 'PA', name: 'Panama', flag: '🇵🇦', region: 'North America' },
+  { code: 'CU', name: 'Cuba', flag: '🇨🇺', region: 'North America' },
+  { code: 'JM', name: 'Jamaica', flag: '🇯🇲', region: 'North America' },
+  { code: 'HT', name: 'Haiti', flag: '🇭🇹', region: 'North America' },
+  {
+    code: 'DO',
+    name: 'Dominican Republic',
+    flag: '🇩🇴',
+    region: 'North America',
+  },
+  { code: 'PR', name: 'Puerto Rico', flag: '🇵🇷', region: 'North America' },
+  {
+    code: 'TT',
+    name: 'Trinidad and Tobago',
+    flag: '🇹🇹',
+    region: 'North America',
+  },
+  { code: 'BB', name: 'Barbados', flag: '🇧🇧', region: 'North America' },
+  { code: 'GD', name: 'Grenada', flag: '🇬🇩', region: 'North America' },
+  { code: 'LC', name: 'Saint Lucia', flag: '🇱🇨', region: 'North America' },
+  {
+    code: 'VC',
+    name: 'Saint Vincent and the Grenadines',
+    flag: '🇻🇨',
+    region: 'North America',
+  },
+  {
+    code: 'AG',
+    name: 'Antigua and Barbuda',
+    flag: '🇦🇬',
+    region: 'North America',
+  },
+  {
+    code: 'KN',
+    name: 'Saint Kitts and Nevis',
+    flag: '🇰🇳',
+    region: 'North America',
+  },
+  { code: 'DM', name: 'Dominica', flag: '🇩🇲', region: 'North America' },
+  { code: 'BS', name: 'Bahamas', flag: '🇧🇸', region: 'North America' },
+  {
+    code: 'TC',
+    name: 'Turks and Caicos Islands',
+    flag: '🇹🇨',
+    region: 'North America',
+  },
+  { code: 'BM', name: 'Bermuda', flag: '🇧🇲', region: 'North America' },
+  { code: 'KY', name: 'Cayman Islands', flag: '🇰🇾', region: 'North America' },
+  {
+    code: 'VG',
+    name: 'British Virgin Islands',
+    flag: '🇻🇬',
+    region: 'North America',
+  },
+  {
+    code: 'VI',
+    name: 'U.S. Virgin Islands',
+    flag: '🇻🇮',
+    region: 'North America',
+  },
+  { code: 'AW', name: 'Aruba', flag: '🇦🇼', region: 'North America' },
+  { code: 'CW', name: 'Curaçao', flag: '🇨🇼', region: 'North America' },
+  { code: 'SX', name: 'Sint Maarten', flag: '🇸🇽', region: 'North America' },
+  { code: 'GP', name: 'Guadeloupe', flag: '🇬🇵', region: 'North America' },
+  { code: 'MQ', name: 'Martinique', flag: '🇲🇶', region: 'North America' },
+  { code: 'BL', name: 'Saint Barthélemy', flag: '🇧🇱', region: 'North America' },
+  { code: 'MF', name: 'Saint Martin', flag: '🇲🇫', region: 'North America' },
+  { code: 'AI', name: 'Anguilla', flag: '🇦🇮', region: 'North America' },
+  { code: 'MS', name: 'Montserrat', flag: '🇲🇸', region: 'North America' },
+  { code: 'GL', name: 'Greenland', flag: '🇬🇱', region: 'North America' },
+  {
+    code: 'PM',
+    name: 'Saint Pierre and Miquelon',
+    flag: '🇵🇲',
+    region: 'North America',
+  },
+  { code: 'FO', name: 'Faroe Islands', flag: '🇫🇴', region: 'Europe' },
+  { code: 'IS', name: 'Iceland', flag: '🇮🇸', region: 'Europe' },
+  { code: 'AX', name: 'Åland Islands', flag: '🇦🇽', region: 'Europe' },
+  { code: 'GI', name: 'Gibraltar', flag: '🇬🇮', region: 'Europe' },
+  { code: 'AD', name: 'Andorra', flag: '🇦🇩', region: 'Europe' },
+  { code: 'MC', name: 'Monaco', flag: '🇲🇨', region: 'Europe' },
+  { code: 'LI', name: 'Liechtenstein', flag: '🇱🇮', region: 'Europe' },
+  { code: 'SM', name: 'San Marino', flag: '🇸🇲', region: 'Europe' },
+  { code: 'VA', name: 'Vatican City', flag: '🇻🇦', region: 'Europe' },
+  { code: 'AL', name: 'Albania', flag: '🇦🇱', region: 'Europe' },
+  { code: 'MK', name: 'North Macedonia', flag: '🇲🇰', region: 'Europe' },
+  { code: 'ME', name: 'Montenegro', flag: '🇲🇪', region: 'Europe' },
+  { code: 'RS', name: 'Serbia', flag: '🇷🇸', region: 'Europe' },
+  { code: 'BA', name: 'Bosnia and Herzegovina', flag: '🇧🇦', region: 'Europe' },
+  { code: 'XK', name: 'Kosovo', flag: '🇽🇰', region: 'Europe' },
+  { code: 'KZ', name: 'Kazakhstan', flag: '🇰🇿', region: 'Asia' },
+  { code: 'UZ', name: 'Uzbekistan', flag: '🇺🇿', region: 'Asia' },
+  { code: 'KG', name: 'Kyrgyzstan', flag: '🇰🇬', region: 'Asia' },
+  { code: 'TJ', name: 'Tajikistan', flag: '🇹🇯', region: 'Asia' },
+  { code: 'TM', name: 'Turkmenistan', flag: '🇹🇲', region: 'Asia' },
+  { code: 'MN', name: 'Mongolia', flag: '🇲🇳', region: 'Asia' },
+  { code: 'VN', name: 'Vietnam', flag: '🇻🇳', region: 'Asia' },
+  { code: 'TH', name: 'Thailand', flag: '🇹🇭', region: 'Asia' },
+  { code: 'MY', name: 'Malaysia', flag: '🇲🇾', region: 'Asia' },
+  { code: 'ID', name: 'Indonesia', flag: '🇮🇩', region: 'Asia' },
+  { code: 'PH', name: 'Philippines', flag: '🇵🇭', region: 'Asia' },
+  { code: 'MM', name: 'Myanmar', flag: '🇲🇲', region: 'Asia' },
+  { code: 'LA', name: 'Laos', flag: '🇱🇦', region: 'Asia' },
+  { code: 'KH', name: 'Cambodia', flag: '🇰🇭', region: 'Asia' },
+  { code: 'BD', name: 'Bangladesh', flag: '🇧🇩', region: 'Asia' },
+  { code: 'PK', name: 'Pakistan', flag: '🇵🇰', region: 'Asia' },
+  { code: 'LK', name: 'Sri Lanka', flag: '🇱🇰', region: 'Asia' },
+  { code: 'NP', name: 'Nepal', flag: '🇳🇵', region: 'Asia' },
+  { code: 'BT', name: 'Bhutan', flag: '🇧🇹', region: 'Asia' },
+  { code: 'MV', name: 'Maldives', flag: '🇲🇻', region: 'Asia' },
+  { code: 'AF', name: 'Afghanistan', flag: '🇦🇫', region: 'Asia' },
+  { code: 'IR', name: 'Iran', flag: '🇮🇷', region: 'Asia' },
+  { code: 'IQ', name: 'Iraq', flag: '🇮🇶', region: 'Asia' },
+  { code: 'SY', name: 'Syria', flag: '🇸🇾', region: 'Asia' },
+  { code: 'YE', name: 'Yemen', flag: '🇾🇪', region: 'Asia' },
+  { code: 'PS', name: 'Palestine', flag: '🇵🇸', region: 'Asia' },
+  { code: 'CL', name: 'Chile', flag: '🇨🇱', region: 'South America' },
+  { code: 'PE', name: 'Peru', flag: '🇵🇪', region: 'South America' },
+  { code: 'CO', name: 'Colombia', flag: '🇨🇴', region: 'South America' },
+  { code: 'VE', name: 'Venezuela', flag: '🇻🇪', region: 'South America' },
+  { code: 'EC', name: 'Ecuador', flag: '🇪🇨', region: 'South America' },
+  { code: 'BO', name: 'Bolivia', flag: '🇧🇴', region: 'South America' },
+  { code: 'PY', name: 'Paraguay', flag: '🇵🇾', region: 'South America' },
+  { code: 'UY', name: 'Uruguay', flag: '🇺🇾', region: 'South America' },
+  { code: 'GY', name: 'Guyana', flag: '🇬🇾', region: 'South America' },
+  { code: 'SR', name: 'Suriname', flag: '🇸🇷', region: 'South America' },
+  { code: 'GF', name: 'French Guiana', flag: '🇬🇫', region: 'South America' },
+  { code: 'FK', name: 'Falkland Islands', flag: '🇫🇰', region: 'South America' },
+  { code: 'GT', name: 'Guatemala', flag: '🇬🇹', region: 'North America' },
+  { code: 'BZ', name: 'Belize', flag: '🇧🇿', region: 'North America' },
+  { code: 'SV', name: 'El Salvador', flag: '🇸🇻', region: 'North America' },
+  { code: 'HN', name: 'Honduras', flag: '🇭🇳', region: 'North America' },
+  { code: 'NI', name: 'Nicaragua', flag: '🇳🇮', region: 'North America' },
+  { code: 'CR', name: 'Costa Rica', flag: '🇨🇷', region: 'North America' },
+  { code: 'PA', name: 'Panama', flag: '🇵🇦', region: 'North America' },
+  { code: 'CU', name: 'Cuba', flag: '🇨🇺', region: 'North America' },
+  { code: 'JM', name: 'Jamaica', flag: '🇯🇲', region: 'North America' },
+  { code: 'HT', name: 'Haiti', flag: '🇭🇹', region: 'North America' },
+  {
+    code: 'DO',
+    name: 'Dominican Republic',
+    flag: '🇩🇴',
+    region: 'North America',
+  },
+  { code: 'PR', name: 'Puerto Rico', flag: '🇵🇷', region: 'North America' },
+  {
+    code: 'TT',
+    name: 'Trinidad and Tobago',
+    flag: '🇹🇹',
+    region: 'North America',
+  },
+  { code: 'BB', name: 'Barbados', flag: '🇧🇧', region: 'North America' },
+  { code: 'GD', name: 'Grenada', flag: '🇬🇩', region: 'North America' },
+  { code: 'LC', name: 'Saint Lucia', flag: '🇱🇨', region: 'North America' },
+  {
+    code: 'VC',
+    name: 'Saint Vincent and the Grenadines',
+    flag: '🇻🇨',
+    region: 'North America',
+  },
+  {
+    code: 'AG',
+    name: 'Antigua and Barbuda',
+    flag: '🇦🇬',
+    region: 'North America',
+  },
+  {
+    code: 'KN',
+    name: 'Saint Kitts and Nevis',
+    flag: '🇰🇳',
+    region: 'North America',
+  },
+  { code: 'DM', name: 'Dominica', flag: '🇩🇲', region: 'North America' },
+  { code: 'BS', name: 'Bahamas', flag: '🇧🇸', region: 'North America' },
+  {
+    code: 'TC',
+    name: 'Turks and Caicos Islands',
+    flag: '🇹🇨',
+    region: 'North America',
+  },
+  { code: 'BM', name: 'Bermuda', flag: '🇧🇲', region: 'North America' },
+  { code: 'KY', name: 'Cayman Islands', flag: '🇰🇾', region: 'North America' },
+  {
+    code: 'VG',
+    name: 'British Virgin Islands',
+    flag: '🇻🇬',
+    region: 'North America',
+  },
+  {
+    code: 'VI',
+    name: 'U.S. Virgin Islands',
+    flag: '🇻🇮',
+    region: 'North America',
+  },
+  { code: 'AW', name: 'Aruba', flag: '🇦🇼', region: 'North America' },
+  { code: 'CW', name: 'Curaçao', flag: '🇨🇼', region: 'North America' },
+  { code: 'SX', name: 'Sint Maarten', flag: '🇸🇽', region: 'North America' },
+  { code: 'GP', name: 'Guadeloupe', flag: '🇬🇵', region: 'North America' },
+  { code: 'MQ', name: 'Martinique', flag: '🇲🇶', region: 'North America' },
+  { code: 'BL', name: 'Saint Barthélemy', flag: '🇧🇱', region: 'North America' },
+  { code: 'MF', name: 'Saint Martin', flag: '🇲🇫', region: 'North America' },
+  { code: 'AI', name: 'Anguilla', flag: '🇦🇮', region: 'North America' },
+  { code: 'MS', name: 'Montserrat', flag: '🇲🇸', region: 'North America' },
+  { code: 'GL', name: 'Greenland', flag: '🇬🇱', region: 'North America' },
+  {
+    code: 'PM',
+    name: 'Saint Pierre and Miquelon',
+    flag: '🇵🇲',
+    region: 'North America',
+  },
+  { code: 'FO', name: 'Faroe Islands', flag: '🇫🇴', region: 'Europe' },
+  { code: 'IS', name: 'Iceland', flag: '🇮🇸', region: 'Europe' },
+  { code: 'AX', name: 'Åland Islands', flag: '🇦🇽', region: 'Europe' },
+  { code: 'GI', name: 'Gibraltar', flag: '🇬🇮', region: 'Europe' },
+  { code: 'AD', name: 'Andorra', flag: '🇦🇩', region: 'Europe' },
+  { code: 'MC', name: 'Monaco', flag: '🇲🇨', region: 'Europe' },
+  { code: 'LI', name: 'Liechtenstein', flag: '🇱🇮', region: 'Europe' },
+  { code: 'SM', name: 'San Marino', flag: '🇸🇲', region: 'Europe' },
+  { code: 'VA', name: 'Vatican City', flag: '🇻🇦', region: 'Europe' },
+  { code: 'AL', name: 'Albania', flag: '🇦🇱', region: 'Europe' },
+  { code: 'MK', name: 'North Macedonia', flag: '🇲🇰', region: 'Europe' },
+  { code: 'ME', name: 'Montenegro', flag: '🇲🇪', region: 'Europe' },
+  { code: 'RS', name: 'Serbia', flag: '🇷🇸', region: 'Europe' },
+  { code: 'BA', name: 'Bosnia and Herzegovina', flag: '🇧🇦', region: 'Europe' },
+  { code: 'XK', name: 'Kosovo', flag: '🇽🇰', region: 'Europe' },
 ];
 
 const CountryDropdown: React.FC<CountryDropdownProps> = ({
@@ -43,136 +360,91 @@ const CountryDropdown: React.FC<CountryDropdownProps> = ({
   onSelect,
   placeholder,
   leftIconName,
-  errorMessage,
 }) => {
-  const [isVisible, setIsVisible] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [modalVisible, setModalVisible] = useState(false);
+  const [searchText, setSearchText] = useState('');
 
-  const selectedCountry = popularCountries.find(
-    country => country.code === value
-  );
+  const selectedCountry = countries.find(country => country.code === value);
 
-  const filteredCountries = popularCountries.filter(country =>
-    country.name.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredCountries = countries.filter(
+    country =>
+      country.name.toLowerCase().includes(searchText.toLowerCase()) ||
+      country.code.toLowerCase().includes(searchText.toLowerCase())
   );
 
   const handleSelect = (country: Country) => {
     onSelect(country);
-    setIsVisible(false);
-    setSearchQuery('');
+    setModalVisible(false);
+    setSearchText('');
   };
-
-  const handleOpen = () => {
-    setIsVisible(true);
-  };
-
-  const handleClose = () => {
-    setIsVisible(false);
-    setSearchQuery('');
-  };
-
-  const renderCountryItem = ({ item }: { item: Country }) => (
-    <TouchableOpacity
-      style={[
-        styles.countryItem,
-        value === item.code && styles.selectedCountryItem,
-      ]}
-      onPress={() => handleSelect(item)}
-    >
-      <View style={styles.countryInfo}>
-        <Text style={styles.countryFlag}>{item.flag}</Text>
-        <View style={styles.countryDetails}>
-          <Text
-            style={[
-              styles.countryText,
-              value === item.code && styles.selectedCountryText,
-            ]}
-          >
-            {item.name}
-          </Text>
-          <Text style={styles.countryRegion}>{item.region}</Text>
-        </View>
-      </View>
-      {value === item.code && (
-        <Icon name="check" type="material" size={20} color={colors.primary} />
-      )}
-    </TouchableOpacity>
-  );
 
   return (
-    <View style={styles.container}>
-      <TouchableOpacity onPress={handleOpen} style={styles.inputContainer}>
+    <View>
+      <TouchableOpacity onPress={() => setModalVisible(true)}>
         <Input
           label={label}
-          value={selectedCountry?.name || ''}
+          value={
+            selectedCountry
+              ? `${selectedCountry.flag} ${selectedCountry.name}`
+              : ''
+          }
           placeholder={placeholder}
           leftIcon={
             leftIconName ? (
-              <Icon name={leftIconName} size={20} color={colors.gray500} />
+              <Icon name={leftIconName} size={20} color="#6B7280" />
             ) : undefined
           }
           rightIcon={
-            <Icon
-              name={isVisible ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
-              type="material"
-              size={24}
-              color={colors.gray500}
-            />
+            <Icon name="keyboard-arrow-down" size={20} color="#6B7280" />
           }
           editable={false}
-          errorMessage={errorMessage}
-          containerStyle={styles.inputContainerStyle}
+          pointerEvents="none"
         />
       </TouchableOpacity>
 
       <Modal
-        visible={isVisible}
-        transparent
+        visible={modalVisible}
         animationType="slide"
-        onRequestClose={handleClose}
+        presentationStyle="pageSheet"
+        onRequestClose={() => setModalVisible(false)}
       >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <Text h4 style={styles.modalTitle}>
-                Select Country
-              </Text>
-              <TouchableOpacity
-                onPress={handleClose}
-                style={styles.closeButton}
-              >
-                <Icon
-                  name="close"
-                  type="material"
-                  size={24}
-                  color={colors.gray500}
-                />
-              </TouchableOpacity>
-            </View>
-
-            <Input
-              placeholder="Search countries..."
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              leftIcon={
-                <Icon
-                  name="search"
-                  type="material"
-                  size={20}
-                  color={colors.gray500}
-                />
-              }
-              containerStyle={styles.searchContainer}
-            />
-
-            <FlatList
-              data={filteredCountries}
-              renderItem={renderCountryItem}
-              keyExtractor={item => item.code}
-              style={styles.countryList}
-              showsVerticalScrollIndicator={false}
+        <View style={styles.modalContainer}>
+          <View style={styles.modalHeader}>
+            <Text h4 style={styles.modalTitle}>
+              Select Country
+            </Text>
+            <Button
+              icon={<Icon name="close" size={24} color="white" />}
+              onPress={() => setModalVisible(false)}
+              type="clear"
             />
           </View>
+
+          <Input
+            placeholder="Search countries..."
+            value={searchText}
+            onChangeText={setSearchText}
+            leftIcon={<Icon name="search" size={20} color="#6B7280" />}
+            containerStyle={styles.searchContainer}
+          />
+
+          <FlatList
+            data={filteredCountries}
+            keyExtractor={item => item.code}
+            renderItem={({ item }) => (
+              <TouchableOpacity
+                style={styles.countryItem}
+                onPress={() => handleSelect(item)}
+              >
+                <Text style={styles.countryFlag}>{item.flag}</Text>
+                <View style={styles.countryInfo}>
+                  <Text style={styles.countryName}>{item.name}</Text>
+                  <Text style={styles.countryRegion}>{item.region}</Text>
+                </View>
+              </TouchableOpacity>
+            )}
+            style={styles.countryList}
+          />
         </View>
       </Modal>
     </View>
@@ -180,85 +452,50 @@ const CountryDropdown: React.FC<CountryDropdownProps> = ({
 };
 
 const styles = StyleSheet.create({
-  container: {
-    marginBottom: spacing.md,
-  },
-  inputContainer: {
-    width: '100%',
-  },
-  inputContainerStyle: {
-    paddingHorizontal: 0,
-  },
-  modalOverlay: {
+  modalContainer: {
     flex: 1,
-    backgroundColor: colors.black + '80',
-    justifyContent: 'flex-end',
-  },
-  modalContent: {
-    backgroundColor: colors.white,
-    borderTopLeftRadius: borderRadius.lg,
-    borderTopRightRadius: borderRadius.lg,
-    maxHeight: '80%',
+    backgroundColor: '#FFFFFF',
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: spacing.lg,
+    padding: 20,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: '#E5E7EB',
   },
   modalTitle: {
-    color: colors.textPrimary,
-    fontWeight: '600',
-  },
-  closeButton: {
-    padding: spacing.xs,
+    flex: 1,
   },
   searchContainer: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
+    paddingHorizontal: 20,
+    paddingBottom: 10,
   },
   countryList: {
-    maxHeight: 400,
+    flex: 1,
   },
   countryItem: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
+    padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: colors.borderLight,
-  },
-  selectedCountryItem: {
-    backgroundColor: colors.primary + '10',
-  },
-  countryInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
+    borderBottomColor: '#F3F4F6',
   },
   countryFlag: {
     fontSize: 24,
-    marginRight: spacing.md,
+    marginRight: 12,
   },
-  countryDetails: {
+  countryInfo: {
     flex: 1,
   },
-  countryText: {
-    fontSize: typography.fontSize.base,
-    color: colors.textPrimary,
+  countryName: {
+    fontSize: 16,
     fontWeight: '500',
-  },
-  selectedCountryText: {
-    color: colors.primary,
-    fontWeight: '600',
+    marginBottom: 2,
   },
   countryRegion: {
-    fontSize: typography.fontSize.sm,
-    color: colors.textSecondary,
-    marginTop: spacing.xs,
+    fontSize: 14,
+    opacity: 0.6,
   },
 });
 

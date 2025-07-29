@@ -126,10 +126,26 @@ export interface Achievement {
   title: string;
   description: string;
   icon: string;
-  color: string;
+  type: 'bronze' | 'silver' | 'gold' | 'platinum' | 'special';
+  category: 'progress' | 'streak' | 'completion' | 'milestone' | 'special';
   unlockedAt?: Date;
-  progress?: number;
-  maxProgress?: number;
+  progress?: number; // 0-100 for progress-based achievements
+  requiredValue?: number; // Required value to unlock
+  currentValue?: number; // Current progress value
+}
+
+// Streak tracking types
+export interface StreakData {
+  currentStreak: number;
+  longestStreak: number;
+  lastCompletedDate?: Date;
+  weeklyCompletions: number; // Items completed this week
+  monthlyCompletions: number; // Items completed this month
+  dailyHistory: {
+    date: Date;
+    completed: boolean;
+    count: number; // Number of items completed that day
+  }[];
 }
 
 // Notification Types

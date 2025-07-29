@@ -5,6 +5,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Icon } from '@rneui/themed';
 import { RootStackParamList, MainTabParamList } from './types';
 import { useUserStore } from '../stores/userStore';
+import ProtectedRoute from '../components/ProtectedRoute';
 
 // Screens
 import WelcomeScreen from '../screens/WelcomeScreen';
@@ -76,14 +77,37 @@ const MainTabNavigator: React.FC = () => {
   );
 };
 
+// Protected Route Wrapper Components
+const ProtectedMainTabNavigator: React.FC = () => (
+  <ProtectedRoute>
+    <MainTabNavigator />
+  </ProtectedRoute>
+);
+
+const ProtectedChecklistDetailScreen: React.FC = () => (
+  <ProtectedRoute>
+    <ChecklistDetailScreen />
+  </ProtectedRoute>
+);
+
+const ProtectedProfileScreen: React.FC = () => (
+  <ProtectedRoute>
+    <ProfileScreen />
+  </ProtectedRoute>
+);
+
+const ProtectedSettingsScreen: React.FC = () => (
+  <ProtectedRoute>
+    <SettingsScreen />
+  </ProtectedRoute>
+);
+
 // Root Stack Navigator
 const RootNavigator: React.FC = () => {
-  const { isOnboardingComplete } = useUserStore();
-
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName={isOnboardingComplete ? 'Welcome' : 'Welcome'}
+        initialRouteName="Welcome"
         screenOptions={{
           headerShown: false,
         }}
@@ -105,12 +129,12 @@ const RootNavigator: React.FC = () => {
         />
         <Stack.Screen
           name="Main"
-          component={MainTabNavigator}
+          component={ProtectedMainTabNavigator}
           options={{ headerShown: false }}
         />
         <Stack.Screen
           name="Checklist"
-          component={ChecklistDetailScreen}
+          component={ProtectedChecklistDetailScreen}
           options={{
             headerShown: true,
             title: 'Checklist Details',
@@ -119,7 +143,7 @@ const RootNavigator: React.FC = () => {
         />
         <Stack.Screen
           name="Profile"
-          component={ProfileScreen}
+          component={ProtectedProfileScreen}
           options={{
             headerShown: true,
             title: 'Profile',
@@ -128,7 +152,7 @@ const RootNavigator: React.FC = () => {
         />
         <Stack.Screen
           name="Settings"
-          component={SettingsScreen}
+          component={ProtectedSettingsScreen}
           options={{
             headerShown: true,
             title: 'Settings',

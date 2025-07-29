@@ -11,6 +11,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useUserStore } from '../stores/userStore';
 import { theme } from '../constants/theme';
 import { MaritalStatus } from '../types';
+import authService from '../services/authService';
 
 interface FormData {
   firstName: string;
@@ -39,7 +40,8 @@ const MARITAL_STATUS_OPTIONS: { value: MaritalStatus; label: string }[] = [
 
 const AccountCreationScreen: React.FC = () => {
   const navigation = useNavigation();
-  const { createUser } = useUserStore();
+  const { setUser, setAuthenticating, authError, clearAuthError } =
+    useUserStore();
   const [isLoading, setIsLoading] = useState(false);
   const [showMaritalDropdown, setShowMaritalDropdown] = useState(false);
   const [formData, setFormData] = useState<FormData>({
@@ -147,7 +149,11 @@ const AccountCreationScreen: React.FC = () => {
     }
 
     setIsLoading(true);
+    clearAuthError();
+
     try {
+      setAuthenticating(true);
+
       const userData = {
         firstName: formData.firstName.trim(),
         lastName: formData.lastName.trim(),
@@ -155,7 +161,7 @@ const AccountCreationScreen: React.FC = () => {
         maritalStatus: formData.maritalStatus as MaritalStatus,
         profession: formData.profession.trim(),
         dependents: parseInt(formData.dependents),
-        email: '', // Will be added when we implement Auth0
+        email: `${formData.firstName.toLowerCase()}.${formData.lastName.toLowerCase()}@example.com`, // Demo email
         originCountry: {
           code: '',
           name: '',
@@ -171,13 +177,24 @@ const AccountCreationScreen: React.FC = () => {
         reasonForMoving: '',
       };
 
-      await createUser(userData);
-      navigation.navigate('Main' as never);
+      const result = await authService.createAccount(userData);
+
+      if (result.success && result.user) {
+        setUser(result.user);
+        navigation.navigate('Main' as never);
+      } else {
+        Alert.alert(
+          'Account Creation Failed',
+          result.error?.message || 'Failed to create account. Please try again.'
+        );
+      }
     } catch (error) {
-      Alert.alert('Error', 'Failed to create account. Please try again.');
+      const authError = authService.handleAuthError(error);
+      Alert.alert('Error', authError.message);
       console.error('Account creation error:', error);
     } finally {
       setIsLoading(false);
+      setAuthenticating(false);
     }
   };
 

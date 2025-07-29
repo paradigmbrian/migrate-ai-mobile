@@ -5,10 +5,18 @@ import { useNavigation } from '@react-navigation/native';
 import { useUserStore } from '../stores/userStore';
 import { theme } from '../constants/theme';
 import { MaritalStatus } from '../types';
+import authService from '../services/authService';
 
 const LoginScreen: React.FC = () => {
   const navigation = useNavigation();
-  const { user, isAuthenticated, createUser } = useUserStore();
+  const {
+    user,
+    isAuthenticated,
+    setUser,
+    setAuthenticating,
+    authError,
+    clearAuthError,
+  } = useUserStore();
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -19,51 +27,48 @@ const LoginScreen: React.FC = () => {
     }
   }, [user, isAuthenticated, navigation]);
 
-  const handleLogin = async () => {
+    const handleLogin = async () => {
     setIsLoading(true);
-    try {
-      // For now, if no user exists, create a default user
-      // This will be replaced with Auth0 authentication later
-      if (!user) {
-        const defaultUser = {
-          firstName: 'Demo',
-          lastName: 'User',
-          age: 30,
-          maritalStatus: 'single' as MaritalStatus,
-          profession: 'Software Engineer',
-          dependents: 0,
-          email: 'demo@example.com',
-          originCountry: {
-            code: '',
-            name: '',
-            flag: '',
-            region: '',
-          },
-          destinationCountry: {
-            code: '',
-            name: '',
-            flag: '',
-            region: '',
-          },
-          reasonForMoving: '',
-        };
+    clearAuthError();
 
-        await createUser(defaultUser);
-        Alert.alert('Welcome Back!', 'You have been logged in successfully.', [
-          {
-            text: 'Continue',
-            onPress: () => navigation.navigate('Main' as never),
-          },
-        ]);
-      } else {
-        // User exists, navigate to main app
-        navigation.navigate('Main' as never);
-      }
+    try {
+      setAuthenticating(true);
+
+      // Create a simple demo user
+      const demoUser = {
+        id: `user_${Date.now()}`,
+        firstName: 'Demo',
+        lastName: 'User',
+        email: 'demo@example.com',
+        age: 30,
+        maritalStatus: 'single' as const,
+        profession: 'Software Engineer',
+        dependents: 0,
+        originCountry: {
+          code: '',
+          name: '',
+          flag: '',
+          region: '',
+        },
+        destinationCountry: {
+          code: '',
+          name: '',
+          flag: '',
+          region: '',
+        },
+        reasonForMoving: '',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      setUser(demoUser);
+      navigation.navigate('Main' as never);
     } catch (error) {
       Alert.alert('Error', 'Failed to log in. Please try again.');
       console.error('Login error:', error);
     } finally {
       setIsLoading(false);
+      setAuthenticating(false);
     }
   };
 

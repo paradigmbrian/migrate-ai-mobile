@@ -1,8 +1,19 @@
+import { useNavigation } from '@react-navigation/native';
+import { Avatar, Card, Icon, Text } from '@rneui/themed';
 import React from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
-import { Text, Card, Avatar } from '@rneui/themed';
+import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 const ProfileScreen: React.FC = () => {
+  const navigation = useNavigation();
+
+  const handleNavigateToHelp = () => {
+    navigation.navigate('Help' as never);
+  };
+
+  const handleNavigateToSettings = () => {
+    navigation.navigate('Settings' as never);
+  };
+
   return (
     <ScrollView style={styles.container}>
       <View style={styles.header}>
@@ -22,6 +33,27 @@ const ProfileScreen: React.FC = () => {
           <Text style={styles.infoText}>
             User profile management will be implemented in future phases.
           </Text>
+        </Card>
+
+        {/* Quick Actions */}
+        <Card containerStyle={styles.card}>
+          <Card.Title>Quick Actions</Card.Title>
+          <View style={styles.actionButtons}>
+            <TouchableOpacity
+              style={styles.actionButton}
+              onPress={handleNavigateToSettings}
+            >
+              <Icon name="settings" size={24} color="#3B82F6" />
+              <Text style={styles.actionButtonText}>Settings</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.actionButton}
+              onPress={handleNavigateToHelp}
+            >
+              <Icon name="help" size={24} color="#10B981" />
+              <Text style={styles.actionButtonText}>Help & FAQ</Text>
+            </TouchableOpacity>
+          </View>
         </Card>
       </View>
     </ScrollView>
@@ -62,6 +94,24 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 24,
     marginBottom: 8,
+  },
+  actionButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginTop: 16,
+  },
+  actionButton: {
+    alignItems: 'center',
+    padding: 16,
+    backgroundColor: '#F9FAFB',
+    borderRadius: 12,
+    minWidth: 100,
+  },
+  actionButtonText: {
+    marginTop: 8,
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#111827',
   },
 });
 

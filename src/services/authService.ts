@@ -1,5 +1,5 @@
-import { UserProfile, MaritalStatus } from '../types';
 import { AuthError, SessionData } from '../stores/userStore';
+import { MaritalStatus, UserProfile } from '../types';
 
 // Authentication credentials interface
 export interface LoginCredentials {
@@ -197,7 +197,7 @@ class AuthService {
 
       // In a real app, this would call the refresh token endpoint
       return `refreshed_token_${Date.now()}`;
-    } catch (error) {
+    } catch {
       throw new Error('Failed to refresh token');
     }
   }
@@ -266,7 +266,7 @@ class AuthService {
       };
 
       return updatedUser;
-    } catch (error) {
+    } catch {
       throw new Error('Failed to update profile');
     }
   }

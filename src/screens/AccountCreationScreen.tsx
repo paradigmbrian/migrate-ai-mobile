@@ -1,17 +1,17 @@
+import { useNavigation } from '@react-navigation/native';
+import { Button, Card, Icon, Input, Text } from '@rneui/themed';
 import React, { useState } from 'react';
 import {
-  View,
-  StyleSheet,
-  ScrollView,
   Alert,
+  ScrollView,
+  StyleSheet,
   TouchableOpacity,
+  View,
 } from 'react-native';
-import { Text, Button, Input, Card, Icon } from '@rneui/themed';
-import { useNavigation } from '@react-navigation/native';
-import { useUserStore } from '../stores/userStore';
 import { theme } from '../constants/theme';
-import { MaritalStatus } from '../types';
 import authService from '../services/authService';
+import { useUserStore } from '../stores/userStore';
+import { MaritalStatus } from '../types';
 
 interface FormData {
   firstName: string;
@@ -40,8 +40,7 @@ const MARITAL_STATUS_OPTIONS: { value: MaritalStatus; label: string }[] = [
 
 const AccountCreationScreen: React.FC = () => {
   const navigation = useNavigation();
-  const { setUser, setAuthenticating, authError, clearAuthError } =
-    useUserStore();
+  const { setUser, setAuthenticating, clearAuthError } = useUserStore();
   const [isLoading, setIsLoading] = useState(false);
   const [showMaritalDropdown, setShowMaritalDropdown] = useState(false);
   const [formData, setFormData] = useState<FormData>({

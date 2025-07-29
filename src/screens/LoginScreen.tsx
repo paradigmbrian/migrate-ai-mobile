@@ -1,22 +1,14 @@
-import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Alert } from 'react-native';
-import { Text, Button, Card, Icon } from '@rneui/themed';
 import { useNavigation } from '@react-navigation/native';
-import { useUserStore } from '../stores/userStore';
+import { Button, Card, Icon, Text } from '@rneui/themed';
+import React, { useEffect, useState } from 'react';
+import { Alert, StyleSheet, View } from 'react-native';
 import { theme } from '../constants/theme';
-import { MaritalStatus } from '../types';
-import authService from '../services/authService';
+import { useUserStore } from '../stores/userStore';
 
 const LoginScreen: React.FC = () => {
   const navigation = useNavigation();
-  const {
-    user,
-    isAuthenticated,
-    setUser,
-    setAuthenticating,
-    authError,
-    clearAuthError,
-  } = useUserStore();
+  const { user, isAuthenticated, setUser, setAuthenticating, clearAuthError } =
+    useUserStore();
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -27,7 +19,7 @@ const LoginScreen: React.FC = () => {
     }
   }, [user, isAuthenticated, navigation]);
 
-    const handleLogin = async () => {
+  const handleLogin = async () => {
     setIsLoading(true);
     clearAuthError();
 

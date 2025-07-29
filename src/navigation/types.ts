@@ -9,6 +9,7 @@ export type RootStackParamList = {
   Checklist: { checklistId: string };
   Profile: undefined;
   Settings: undefined;
+  Help: undefined;
 };
 
 // Main Tab Navigator

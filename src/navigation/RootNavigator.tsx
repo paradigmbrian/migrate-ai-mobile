@@ -4,7 +4,7 @@ import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Icon } from '@rneui/themed';
 import { RootStackParamList, MainTabParamList } from './types';
-import { useUserStore } from '../stores/userStore';
+
 import ProtectedRoute from '../components/ProtectedRoute';
 
 // Screens
@@ -17,6 +17,7 @@ import ProgressScreen from '../screens/ProgressScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import ChecklistDetailScreen from '../screens/ChecklistDetailScreen';
 import SettingsScreen from '../screens/SettingsScreen';
+import HelpScreen from '../screens/HelpScreen';
 
 const Stack = createStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -102,6 +103,12 @@ const ProtectedSettingsScreen: React.FC = () => (
   </ProtectedRoute>
 );
 
+const ProtectedHelpScreen: React.FC = () => (
+  <ProtectedRoute>
+    <HelpScreen />
+  </ProtectedRoute>
+);
+
 // Root Stack Navigator
 const RootNavigator: React.FC = () => {
   return (
@@ -156,6 +163,15 @@ const RootNavigator: React.FC = () => {
           options={{
             headerShown: true,
             title: 'Settings',
+            headerBackTitle: 'Back',
+          }}
+        />
+        <Stack.Screen
+          name="Help"
+          component={ProtectedHelpScreen}
+          options={{
+            headerShown: true,
+            title: 'Help & FAQ',
             headerBackTitle: 'Back',
           }}
         />

@@ -1,19 +1,31 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
-import { Text, Card, Icon, Chip } from '@rneui/themed';
+import { Text, Card, Icon, Chip, Button } from '@rneui/themed';
 import { useChecklistStore } from '../stores/checklistStore';
+import { useUserStore } from '../stores/userStore';
 import CircularProgress from '../components/CircularProgress';
 import AchievementBadge from '../components/AchievementBadge';
 import StreakTracker from '../components/StreakTracker';
+import ProgressShare from '../components/ProgressShare';
+import MilestoneCelebration from '../components/MilestoneCelebration';
 import achievementService from '../services/achievementService';
-
+import notificationService from '../services/notificationService';
+import hapticService from '../services/hapticService';
 
 const ProgressScreen: React.FC = () => {
   const { checklists } = useChecklistStore();
+  const { user } = useUserStore();
   const [selectedTimeframe, setSelectedTimeframe] = useState<
     'week' | 'month' | 'all'
   >('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [showCelebration, setShowCelebration] = useState(false);
+  const [celebrationData, setCelebrationData] = useState<{
+    title: string;
+    message: string;
+    type: 'achievement' | 'streak' | 'progress' | 'milestone';
+  } | null>(null);
+  const [showShare, setShowShare] = useState(false);
 
   // Calculate overall progress
   const overallProgress = useMemo(() => {
@@ -47,6 +59,86 @@ const ProgressScreen: React.FC = () => {
   const nextAchievement = useMemo(() => {
     return achievementService.getNextAchievement(achievements);
   }, [achievements]);
+
+  // Initialize notifications and handle engagement
+  useEffect(() => {
+    const initializeEngagement = async () => {
+      await notificationService.initialize();
+    };
+    initializeEngagement();
+  }, []);
+
+  // Check for new achievements and trigger celebrations
+  useEffect(() => {
+    const newlyUnlocked = achievements.filter(a => a.unlockedAt);
+    if (newlyUnlocked.length > 0) {
+      const latestAchievement = newlyUnlocked[newlyUnlocked.length - 1];
+      if (
+        latestAchievement.unlockedAt &&
+        new Date(latestAchievement.unlockedAt).getTime() > Date.now() - 5000
+      ) {
+        // Achievement was unlocked in the last 5 seconds
+        setCelebrationData({
+          title: latestAchievement.title,
+          message: latestAchievement.description,
+          type: 'achievement',
+        });
+        setShowCelebration(true);
+
+        // Send notification
+        notificationService.sendAchievementNotification(latestAchievement);
+      }
+    }
+  }, [achievements]);
+
+  // Check for streak milestones
+  useEffect(() => {
+    if (
+      streakData.currentStreak > 0 &&
+      [1, 3, 7, 14, 30].includes(streakData.currentStreak)
+    ) {
+      setCelebrationData({
+        title: `${streakData.currentStreak}-Day Streak!`,
+        message: `Amazing! You've maintained a ${streakData.currentStreak}-day streak. Keep it going!`,
+        type: 'streak',
+      });
+      setShowCelebration(true);
+
+      // Send notification
+      notificationService.sendStreakNotification(streakData);
+    }
+  }, [streakData.currentStreak]);
+
+  // Check for progress milestones
+  useEffect(() => {
+    const milestones = [25, 50, 75, 90, 100];
+    if (milestones.includes(Math.round(overallProgress))) {
+      setCelebrationData({
+        title: `${Math.round(overallProgress)}% Complete!`,
+        message: `Fantastic progress! You're ${Math.round(overallProgress)}% through your migration journey!`,
+        type: 'progress',
+      });
+      setShowCelebration(true);
+
+      // Send notification
+      notificationService.sendMilestoneNotification(
+        `${Math.round(overallProgress)}% Complete`,
+        overallProgress
+      );
+    }
+  }, [overallProgress]);
+
+  // Handle celebration close
+  const handleCelebrationClose = () => {
+    setShowCelebration(false);
+    setCelebrationData(null);
+  };
+
+  // Handle share action
+  const handleShare = () => {
+    hapticService.buttonPress();
+    setShowShare(true);
+  };
 
   // Filter achievements by category
   const filteredAchievements = useMemo(() => {
@@ -211,6 +303,17 @@ const ProgressScreen: React.FC = () => {
           <Icon name="emoji-events" size={32} color="#F59E0B" />
           <Text style={styles.motivationText}>{motivationalMessage}</Text>
         </View>
+        <Button
+          title="Share Progress"
+          icon={{
+            name: 'share',
+            color: '#FFFFFF',
+            size: 16,
+          }}
+          onPress={handleShare}
+          containerStyle={styles.shareButton}
+          buttonStyle={styles.shareButtonStyle}
+        />
       </Card>
 
       {/* Next Achievement */}
@@ -348,6 +451,42 @@ const ProgressScreen: React.FC = () => {
           ))}
         </View>
       </Card>
+
+      {/* Progress Share Modal */}
+      {showShare && (
+        <ProgressShare
+          overallProgress={overallProgress}
+          completedItems={checklists.reduce(
+            (total, checklist) => total + checklist.completedItems,
+            0
+          )}
+          totalItems={checklists.reduce(
+            (total, checklist) => total + checklist.totalItems,
+            0
+          )}
+          currentStreak={streakData.currentStreak}
+          longestStreak={streakData.longestStreak}
+          recentAchievements={achievements.filter(a => a.unlockedAt).slice(-3)}
+          originCountry={user?.originCountry?.name || 'Unknown'}
+          destinationCountry={user?.destinationCountry?.name || 'Unknown'}
+          onShare={() => setShowShare(false)}
+        />
+      )}
+
+      {/* Milestone Celebration */}
+      {showCelebration && celebrationData && (
+        <MilestoneCelebration
+          visible={showCelebration}
+          title={celebrationData.title}
+          message={celebrationData.message}
+          type={celebrationData.type}
+          onClose={handleCelebrationClose}
+          onContinue={() => {
+            // Navigate to checklists or continue journey
+            console.log('Continue journey');
+          }}
+        />
+      )}
     </ScrollView>
   );
 };
@@ -503,6 +642,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-around',
+  },
+  shareButton: {
+    marginTop: 16,
+  },
+  shareButtonStyle: {
+    backgroundColor: '#3B82F6',
+    borderRadius: 12,
+    paddingVertical: 12,
   },
 });
 

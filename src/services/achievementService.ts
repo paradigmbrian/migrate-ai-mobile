@@ -5,7 +5,6 @@ import {
   startOfMonth,
   isToday,
   isYesterday,
-  subDays,
   format,
 } from 'date-fns';
 
@@ -287,7 +286,6 @@ class AchievementService {
 
   // Get today's completions
   private getTodayCompletions(checklists: Checklist[]): number {
-    const today = new Date();
     return checklists.flatMap(checklist =>
       checklist.items.filter(
         item =>

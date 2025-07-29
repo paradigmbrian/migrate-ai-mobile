@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, Alert } from 'react-native';
-import { Text, Button, Input, Card } from '@rneui/themed';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  Alert,
+  TouchableOpacity,
+} from 'react-native';
+import { Text, Button, Input, Card, Icon } from '@rneui/themed';
 import { useNavigation } from '@react-navigation/native';
 import { useUserStore } from '../stores/userStore';
 import { theme } from '../constants/theme';
@@ -24,17 +30,18 @@ interface FormErrors {
   dependents?: string;
 }
 
-// const MARITAL_STATUS_OPTIONS: MaritalStatus[] = [
-//   'single',
-//   'married',
-//   'divorced',
-//   'widowed',
-// ];
+const MARITAL_STATUS_OPTIONS: { value: MaritalStatus; label: string }[] = [
+  { value: 'single', label: 'Single' },
+  { value: 'married', label: 'Married' },
+  { value: 'divorced', label: 'Divorced' },
+  { value: 'widowed', label: 'Widowed' },
+];
 
 const AccountCreationScreen: React.FC = () => {
   const navigation = useNavigation();
   const { createUser } = useUserStore();
   const [isLoading, setIsLoading] = useState(false);
+  const [showMaritalDropdown, setShowMaritalDropdown] = useState(false);
   const [formData, setFormData] = useState<FormData>({
     firstName: '',
     lastName: '',
@@ -104,6 +111,36 @@ const AccountCreationScreen: React.FC = () => {
     }
   };
 
+  const handleMaritalStatusSelect = (status: MaritalStatus) => {
+    setFormData(prev => ({ ...prev, maritalStatus: status }));
+    setShowMaritalDropdown(false);
+    if (errors.maritalStatus) {
+      setErrors(prev => ({ ...prev, maritalStatus: undefined }));
+    }
+  };
+
+  const getMaritalStatusLabel = (value: MaritalStatus | ''): string => {
+    if (!value) return '';
+    const option = MARITAL_STATUS_OPTIONS.find(opt => opt.value === value);
+    return option ? option.label : '';
+  };
+
+  const getFormProgress = (): number => {
+    const fields = [
+      'firstName',
+      'lastName',
+      'age',
+      'maritalStatus',
+      'profession',
+      'dependents',
+    ];
+    const filledFields = fields.filter(field => {
+      const value = formData[field as keyof FormData];
+      return value && value.toString().trim() !== '';
+    });
+    return Math.round((filledFields.length / fields.length) * 100);
+  };
+
   const handleSubmit = async () => {
     if (!validateForm()) {
       return;
@@ -153,6 +190,16 @@ const AccountCreationScreen: React.FC = () => {
         <Text style={styles.subtitle}>
           Tell us about yourself to get started with your migration journey
         </Text>
+
+        {/* Progress Indicator */}
+        <View style={styles.progressContainer}>
+          <View style={styles.progressBar}>
+            <View
+              style={[styles.progressFill, { width: `${getFormProgress()}%` }]}
+            />
+          </View>
+          <Text style={styles.progressText}>{getFormProgress()}% Complete</Text>
+        </View>
       </View>
 
       <Card containerStyle={styles.formCard}>
@@ -167,6 +214,9 @@ const AccountCreationScreen: React.FC = () => {
             autoCapitalize="words"
             autoCorrect={false}
             containerStyle={styles.inputContainer}
+            leftIcon={
+              <Icon name="person" size={20} color={theme.colors.primary} />
+            }
           />
 
           <Input
@@ -177,6 +227,9 @@ const AccountCreationScreen: React.FC = () => {
             autoCapitalize="words"
             autoCorrect={false}
             containerStyle={styles.inputContainer}
+            leftIcon={
+              <Icon name="person" size={20} color={theme.colors.primary} />
+            }
           />
 
           <Input
@@ -187,20 +240,66 @@ const AccountCreationScreen: React.FC = () => {
             keyboardType="numeric"
             containerStyle={styles.inputContainer}
             placeholder="18-100"
+            leftIcon={
+              <Icon name="cake" size={20} color={theme.colors.primary} />
+            }
           />
         </View>
 
         <View style={styles.formSection}>
           <Text style={styles.sectionTitle}>Additional Information</Text>
 
-          <Input
-            label="Marital Status"
-            value={formData.maritalStatus}
-            onChangeText={value => handleInputChange('maritalStatus', value)}
-            errorMessage={errors.maritalStatus}
-            containerStyle={styles.inputContainer}
-            placeholder="Select your marital status"
-          />
+          {/* Marital Status Dropdown */}
+          <View style={styles.dropdownContainer}>
+            <Text style={styles.inputLabel}>Marital Status</Text>
+            <TouchableOpacity
+              style={[
+                styles.dropdownButton,
+                errors.maritalStatus && styles.dropdownError,
+              ]}
+              onPress={() => setShowMaritalDropdown(!showMaritalDropdown)}
+            >
+              <Text
+                style={[
+                  styles.dropdownText,
+                  !formData.maritalStatus && styles.placeholderText,
+                ]}
+              >
+                {formData.maritalStatus
+                  ? getMaritalStatusLabel(formData.maritalStatus)
+                  : 'Select your marital status'}
+              </Text>
+              <Icon
+                name={
+                  showMaritalDropdown
+                    ? 'keyboard-arrow-up'
+                    : 'keyboard-arrow-down'
+                }
+                size={24}
+                color={theme.colors.primary}
+              />
+            </TouchableOpacity>
+
+            {showMaritalDropdown && (
+              <View style={styles.dropdownOptions}>
+                {MARITAL_STATUS_OPTIONS.map(option => (
+                  <TouchableOpacity
+                    key={option.value}
+                    style={styles.dropdownOption}
+                    onPress={() => handleMaritalStatusSelect(option.value)}
+                  >
+                    <Text style={styles.dropdownOptionText}>
+                      {option.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
+
+            {errors.maritalStatus && (
+              <Text style={styles.errorText}>{errors.maritalStatus}</Text>
+            )}
+          </View>
 
           <Input
             label="Profession"
@@ -210,6 +309,9 @@ const AccountCreationScreen: React.FC = () => {
             autoCapitalize="words"
             containerStyle={styles.inputContainer}
             placeholder="e.g., Software Engineer, Teacher, etc."
+            leftIcon={
+              <Icon name="work" size={20} color={theme.colors.primary} />
+            }
           />
 
           <Input
@@ -220,6 +322,13 @@ const AccountCreationScreen: React.FC = () => {
             keyboardType="numeric"
             containerStyle={styles.inputContainer}
             placeholder="0, 1, 2, 3+"
+            leftIcon={
+              <Icon
+                name="family-restroom"
+                size={20}
+                color={theme.colors.primary}
+              />
+            }
           />
         </View>
 
@@ -231,6 +340,11 @@ const AccountCreationScreen: React.FC = () => {
             disabled={isLoading}
             containerStyle={styles.submitButton}
             buttonStyle={styles.submitButtonStyle}
+            icon={{
+              name: 'person-add',
+              color: '#FFFFFF',
+              size: 16,
+            }}
           />
 
           <Button
@@ -239,6 +353,11 @@ const AccountCreationScreen: React.FC = () => {
             onPress={() => navigation.goBack()}
             containerStyle={styles.backButton}
             buttonStyle={styles.backButtonStyle}
+            icon={{
+              name: 'arrow-back',
+              color: theme.colors.primary,
+              size: 16,
+            }}
           />
         </View>
       </Card>
@@ -271,6 +390,29 @@ const styles = StyleSheet.create({
     color: theme.colors.textSecondary,
     paddingHorizontal: 20,
   },
+  progressContainer: {
+    marginTop: 16,
+    width: '100%',
+    paddingHorizontal: 20,
+  },
+  progressBar: {
+    height: 8,
+    backgroundColor: '#E5E7EB',
+    borderRadius: 4,
+    overflow: 'hidden',
+    marginBottom: 8,
+  },
+  progressFill: {
+    height: '100%',
+    backgroundColor: theme.colors.primary,
+    borderRadius: 4,
+  },
+  progressText: {
+    fontSize: 14,
+    color: theme.colors.textSecondary,
+    textAlign: 'center',
+    fontWeight: '500',
+  },
   formCard: {
     borderRadius: 12,
     margin: 0,
@@ -286,6 +428,69 @@ const styles = StyleSheet.create({
   },
   inputContainer: {
     marginBottom: 16,
+  },
+  dropdownContainer: {
+    marginBottom: 16,
+  },
+  inputLabel: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: theme.colors.textPrimary,
+    marginBottom: 8,
+  },
+  dropdownButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+    borderRadius: 8,
+    backgroundColor: '#FFFFFF',
+  },
+  dropdownError: {
+    borderColor: '#EF4444',
+  },
+  dropdownText: {
+    fontSize: 16,
+    color: theme.colors.textPrimary,
+    flex: 1,
+  },
+  placeholderText: {
+    color: '#9CA3AF',
+  },
+  dropdownOptions: {
+    position: 'absolute',
+    top: '100%',
+    left: 0,
+    right: 0,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+    borderRadius: 8,
+    marginTop: 4,
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    zIndex: 1000,
+  },
+  dropdownOption: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F3F4F6',
+  },
+  dropdownOptionText: {
+    fontSize: 16,
+    color: theme.colors.textPrimary,
+  },
+  errorText: {
+    fontSize: 14,
+    color: '#EF4444',
+    marginTop: 4,
   },
   buttonContainer: {
     gap: 12,

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, Alert } from 'react-native';
-import { Text, Button, Card } from '@rneui/themed';
+import { Text, Button, Card, Icon } from '@rneui/themed';
 import { useNavigation } from '@react-navigation/native';
 import { useUserStore } from '../stores/userStore';
 import { theme } from '../constants/theme';
@@ -74,6 +74,12 @@ const LoginScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
+        <Icon
+          name="login"
+          size={60}
+          color={theme.colors.primary}
+          style={styles.headerIcon}
+        />
         <Text h2 style={styles.title}>
           Welcome Back
         </Text>
@@ -84,11 +90,19 @@ const LoginScreen: React.FC = () => {
 
       <Card containerStyle={styles.loginCard}>
         <View style={styles.content}>
-          <Text style={styles.description}>
-            {user
-              ? 'You are already logged in. Click continue to access your account.'
-              : 'No existing account found. Click login to create a demo account or sign up for a new account.'}
-          </Text>
+          <View style={styles.statusContainer}>
+            <Icon
+              name={user ? 'check-circle' : 'info'}
+              size={24}
+              color={user ? '#10B981' : theme.colors.primary}
+              style={styles.statusIcon}
+            />
+            <Text style={styles.description}>
+              {user
+                ? 'You are already logged in. Click continue to access your account.'
+                : 'No existing account found. Click login to create a demo account or sign up for a new account.'}
+            </Text>
+          </View>
 
           <View style={styles.buttonContainer}>
             <Button
@@ -98,6 +112,11 @@ const LoginScreen: React.FC = () => {
               disabled={isLoading}
               containerStyle={styles.loginButton}
               buttonStyle={styles.loginButtonStyle}
+              icon={{
+                name: user ? 'home' : 'login',
+                color: '#FFFFFF',
+                size: 16,
+              }}
             />
 
             {!user && (
@@ -107,6 +126,11 @@ const LoginScreen: React.FC = () => {
                 onPress={handleSignUpInstead}
                 containerStyle={styles.signUpButton}
                 buttonStyle={styles.signUpButtonStyle}
+                icon={{
+                  name: 'person-add',
+                  color: theme.colors.primary,
+                  size: 16,
+                }}
               />
             )}
 
@@ -116,12 +140,18 @@ const LoginScreen: React.FC = () => {
               onPress={() => navigation.goBack()}
               containerStyle={styles.backButton}
               titleStyle={styles.backButtonText}
+              icon={{
+                name: 'arrow-back',
+                color: theme.colors.textSecondary,
+                size: 16,
+              }}
             />
           </View>
         </View>
       </Card>
 
       <View style={styles.footer}>
+        <Icon name="info" size={16} color={theme.colors.textSecondary} />
         <Text style={styles.footerText}>
           Note: This is a demo version. Real Auth0 authentication will be
           implemented later.
@@ -141,6 +171,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 60,
     marginBottom: 32,
+  },
+  headerIcon: {
+    marginBottom: 16,
   },
   title: {
     textAlign: 'center',
@@ -163,13 +196,22 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
   },
+  statusContainer: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 32,
+    paddingHorizontal: 16,
+  },
+  statusIcon: {
+    marginRight: 12,
+    marginTop: 2,
+  },
   description: {
     fontSize: 16,
     lineHeight: 24,
     color: theme.colors.textSecondary,
-    textAlign: 'center',
-    marginBottom: 32,
-    paddingHorizontal: 16,
+    textAlign: 'left',
+    flex: 1,
   },
   buttonContainer: {
     gap: 16,
@@ -199,12 +241,16 @@ const styles = StyleSheet.create({
   footer: {
     marginTop: 24,
     paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   footerText: {
     fontSize: 12,
     color: theme.colors.textSecondary,
     textAlign: 'center',
     fontStyle: 'italic',
+    marginLeft: 8,
   },
 });
 

@@ -2,25 +2,17 @@ import React from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import { Text, Button, Icon } from '@rneui/themed';
 import { useNavigation } from '@react-navigation/native';
-import { useUserStore } from '../stores/userStore';
 import { theme } from '../constants/theme';
 
 const WelcomeScreen: React.FC = () => {
   const navigation = useNavigation();
-  const { isOnboardingComplete } = useUserStore();
 
-  const handleGetStarted = () => {
-    if (isOnboardingComplete) {
-      // User has already onboarded, go directly to main app
-      navigation.navigate('Main' as never);
-    } else {
-      // User needs to onboard, go to onboarding screen
-      navigation.navigate('Onboarding' as never);
-    }
+  const handleSignUp = () => {
+    navigation.navigate('AccountCreation' as never);
   };
 
-  const handleStartOnboarding = () => {
-    navigation.navigate('Onboarding' as never);
+  const handleLogIn = () => {
+    navigation.navigate('Login' as never);
   };
 
   return (
@@ -90,21 +82,19 @@ const WelcomeScreen: React.FC = () => {
 
       <View style={styles.buttonContainer}>
         <Button
-          title={isOnboardingComplete ? 'Continue to App' : 'Get Started'}
-          onPress={handleGetStarted}
+          title="Sign Up"
+          onPress={handleSignUp}
           containerStyle={styles.primaryButton}
           buttonStyle={styles.primaryButtonStyle}
         />
 
-        {isOnboardingComplete && (
-          <Button
-            title="Start New Onboarding"
-            type="outline"
-            onPress={handleStartOnboarding}
-            containerStyle={styles.secondaryButton}
-            buttonStyle={styles.secondaryButtonStyle}
-          />
-        )}
+        <Button
+          title="Log In"
+          type="outline"
+          onPress={handleLogIn}
+          containerStyle={styles.secondaryButton}
+          buttonStyle={styles.secondaryButtonStyle}
+        />
       </View>
     </ScrollView>
   );

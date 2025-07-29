@@ -8,7 +8,8 @@ import { useUserStore } from '../stores/userStore';
 
 // Screens
 import WelcomeScreen from '../screens/WelcomeScreen';
-import OnboardingScreen from '../screens/OnboardingScreen';
+import AccountCreationScreen from '../screens/AccountCreationScreen';
+import LoginScreen from '../screens/LoginScreen';
 import HomeScreen from '../screens/HomeScreen';
 import ChecklistsScreen from '../screens/ChecklistsScreen';
 import ProgressScreen from '../screens/ProgressScreen';
@@ -93,8 +94,13 @@ const RootNavigator: React.FC = () => {
           options={{ headerShown: false }}
         />
         <Stack.Screen
-          name="Onboarding"
-          component={OnboardingScreen}
+          name="AccountCreation"
+          component={AccountCreationScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="Login"
+          component={LoginScreen}
           options={{ headerShown: false }}
         />
         <Stack.Screen

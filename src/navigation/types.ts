@@ -3,7 +3,8 @@ import { NavigatorScreenParams } from '@react-navigation/native';
 // Root Stack Navigator
 export type RootStackParamList = {
   Welcome: undefined;
-  Onboarding: undefined;
+  AccountCreation: undefined;
+  Login: undefined;
   Main: NavigatorScreenParams<MainTabParamList>;
   Checklist: { checklistId: string };
   Profile: undefined;

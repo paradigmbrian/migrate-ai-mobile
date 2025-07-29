@@ -15,6 +15,7 @@ interface UserState {
 
   // Actions
   setUser: (user: UserProfile) => void;
+  createUser: (userData: Partial<UserProfile>) => Promise<void>;
   updateUser: (updates: Partial<UserProfile>) => void;
   completeOnboarding: (formData: OnboardingFormData) => void;
   logout: () => void;
@@ -38,6 +39,40 @@ export const useUserStore = create<UserState>()(
           user,
           isAuthenticated: true,
           isOnboardingComplete: true,
+        });
+      },
+
+      createUser: async (userData: Partial<UserProfile>) => {
+        const newUser: UserProfile = {
+          id: `user_${Date.now()}`,
+          firstName: userData.firstName || '',
+          lastName: userData.lastName || '',
+          email: userData.email || '',
+          originCountry: userData.originCountry || {
+            code: '',
+            name: '',
+            flag: '',
+            region: '',
+          },
+          destinationCountry: userData.destinationCountry || {
+            code: '',
+            name: '',
+            flag: '',
+            region: '',
+          },
+          reasonForMoving: userData.reasonForMoving || '',
+          age: userData.age,
+          maritalStatus: userData.maritalStatus,
+          profession: userData.profession,
+          dependents: userData.dependents,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        };
+
+        set({
+          user: newUser,
+          isAuthenticated: true,
+          isOnboardingComplete: false, // User needs to complete onboarding
         });
       },
 

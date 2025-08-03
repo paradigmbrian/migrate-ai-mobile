@@ -1,10 +1,18 @@
 import { useNavigation } from '@react-navigation/native';
-import { Avatar, Card, Icon, Text } from '@rneui/themed';
+import { Avatar, Button, Card, Icon, Text } from '@rneui/themed';
 import React from 'react';
-import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import {
+  Alert,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { useUserStore } from '../stores/userStore';
 
 const ProfileScreen: React.FC = () => {
   const navigation = useNavigation();
+  const { user, logout } = useUserStore();
 
   const handleNavigateToHelp = () => {
     navigation.navigate('Help' as never);
@@ -14,14 +22,40 @@ const ProfileScreen: React.FC = () => {
     navigation.navigate('Settings' as never);
   };
 
+  const handleLogout = async () => {
+    Alert.alert('Logout', 'Are you sure you want to logout?', [
+      {
+        text: 'Cancel',
+        style: 'cancel',
+      },
+      {
+        text: 'Logout',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await logout();
+            navigation.navigate('Welcome' as never);
+          } catch (error) {
+            Alert.alert('Error', 'Failed to logout. Please try again.');
+          }
+        },
+      },
+    ]);
+  };
+
   return (
     <ScrollView style={styles.container}>
       <View style={styles.header}>
-        <Avatar size={80} rounded title="JD" containerStyle={styles.avatar} />
+        <Avatar
+          size={80}
+          rounded
+          title={`${user?.firstName?.[0] || 'U'}${user?.lastName?.[0] || 'S'}`}
+          containerStyle={styles.avatar}
+        />
         <Text h3 style={styles.name}>
-          John Doe
+          {user ? `${user.firstName} ${user.lastName}` : 'User'}
         </Text>
-        <Text style={styles.email}>john.doe@example.com</Text>
+        <Text style={styles.email}>{user?.email || 'user@example.com'}</Text>
       </View>
 
       <View style={styles.content}>
@@ -54,6 +88,18 @@ const ProfileScreen: React.FC = () => {
               <Text style={styles.actionButtonText}>Help & FAQ</Text>
             </TouchableOpacity>
           </View>
+        </Card>
+
+        {/* Logout Button */}
+        <Card containerStyle={styles.card}>
+          <Card.Title>Account</Card.Title>
+          <Button
+            title="Logout"
+            onPress={handleLogout}
+            type="outline"
+            buttonStyle={styles.logoutButton}
+            titleStyle={styles.logoutButtonText}
+          />
         </Card>
       </View>
     </ScrollView>
@@ -112,6 +158,17 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '500',
     color: '#111827',
+  },
+  logoutButton: {
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#EF4444',
+    paddingVertical: 12,
+  },
+  logoutButtonText: {
+    color: '#EF4444',
+    fontSize: 16,
+    fontWeight: '600',
   },
 });
 

@@ -1,5 +1,5 @@
-import { StatusBar } from 'expo-status-bar';
 import { ThemeProvider } from '@rneui/themed';
+import { StatusBar } from 'expo-status-bar';
 import { rneTheme } from './src/constants/rneTheme';
 import RootNavigator from './src/navigation/RootNavigator';
 

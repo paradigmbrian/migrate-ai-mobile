@@ -16,6 +16,9 @@ import { MaritalStatus } from '../types';
 interface FormData {
   firstName: string;
   lastName: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
   age: string;
   maritalStatus: MaritalStatus | '';
   profession: string;
@@ -25,6 +28,9 @@ interface FormData {
 interface FormErrors {
   firstName?: string;
   lastName?: string;
+  email?: string;
+  password?: string;
+  confirmPassword?: string;
   age?: string;
   maritalStatus?: string;
   profession?: string;
@@ -46,6 +52,9 @@ const AccountCreationScreen: React.FC = () => {
   const [formData, setFormData] = useState<FormData>({
     firstName: '',
     lastName: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
     age: '',
     maritalStatus: '',
     profession: '',
@@ -68,6 +77,27 @@ const AccountCreationScreen: React.FC = () => {
       newErrors.lastName = 'Last name is required';
     } else if (formData.lastName.trim().length < 2) {
       newErrors.lastName = 'Last name must be at least 2 characters';
+    }
+
+    // Email validation
+    if (!formData.email.trim()) {
+      newErrors.email = 'Email is required';
+    } else if (!/\S+@\S+\.\S/.test(formData.email)) {
+      newErrors.email = 'Email address is invalid';
+    }
+
+    // Password validation
+    if (!formData.password.trim()) {
+      newErrors.password = 'Password is required';
+    } else if (formData.password.trim().length < 8) {
+      newErrors.password = 'Password must be at least 8 characters';
+    }
+
+    // Confirm Password validation
+    if (!formData.confirmPassword.trim()) {
+      newErrors.confirmPassword = 'Please confirm your password';
+    } else if (formData.password !== formData.confirmPassword) {
+      newErrors.confirmPassword = 'Passwords do not match';
     }
 
     // Age validation
@@ -130,6 +160,9 @@ const AccountCreationScreen: React.FC = () => {
     const fields = [
       'firstName',
       'lastName',
+      'email',
+      'password',
+      'confirmPassword',
       'age',
       'maritalStatus',
       'profession',
@@ -160,7 +193,8 @@ const AccountCreationScreen: React.FC = () => {
         maritalStatus: formData.maritalStatus as MaritalStatus,
         profession: formData.profession.trim(),
         dependents: parseInt(formData.dependents),
-        email: `${formData.firstName.toLowerCase()}.${formData.lastName.toLowerCase()}@example.com`, // Demo email
+        email: formData.email.trim(),
+        password: formData.password.trim(),
         originCountry: {
           code: '',
           name: '',
@@ -188,8 +222,7 @@ const AccountCreationScreen: React.FC = () => {
         );
       }
     } catch (error) {
-      const authError = authService.handleAuthError(error);
-      Alert.alert('Error', authError.message);
+      Alert.alert('Error', 'Failed to create account. Please try again.');
       console.error('Account creation error:', error);
     } finally {
       setIsLoading(false);
@@ -245,6 +278,48 @@ const AccountCreationScreen: React.FC = () => {
             containerStyle={styles.inputContainer}
             leftIcon={
               <Icon name="person" size={20} color={theme.colors.primary} />
+            }
+          />
+
+          <Input
+            label="Email"
+            value={formData.email}
+            onChangeText={value => handleInputChange('email', value)}
+            errorMessage={errors.email}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            containerStyle={styles.inputContainer}
+            leftIcon={
+              <Icon name="email" size={20} color={theme.colors.primary} />
+            }
+          />
+
+          <Input
+            label="Password"
+            value={formData.password}
+            onChangeText={value => handleInputChange('password', value)}
+            errorMessage={errors.password}
+            secureTextEntry
+            autoCapitalize="none"
+            autoCorrect={false}
+            containerStyle={styles.inputContainer}
+            leftIcon={
+              <Icon name="lock" size={20} color={theme.colors.primary} />
+            }
+          />
+
+          <Input
+            label="Confirm Password"
+            value={formData.confirmPassword}
+            onChangeText={value => handleInputChange('confirmPassword', value)}
+            errorMessage={errors.confirmPassword}
+            secureTextEntry
+            autoCapitalize="none"
+            autoCorrect={false}
+            containerStyle={styles.inputContainer}
+            leftIcon={
+              <Icon name="lock" size={20} color={theme.colors.primary} />
             }
           />
 

@@ -15,19 +15,35 @@ export interface AuthResult {
   error?: AuthError;
 }
 
-// Profile update interface
-export interface ProfileUpdateData {
-  firstName?: string;
-  lastName?: string;
+// Registration data interface
+export interface RegistrationData {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
   age?: number;
   maritalStatus?: MaritalStatus;
   profession?: string;
   dependents?: number;
+  originCountry?: {
+    code: string;
+    name: string;
+    flag: string;
+    region: string;
+  };
+  destinationCountry?: {
+    code: string;
+    name: string;
+    flag: string;
+    region: string;
+  };
+  reasonForMoving?: string;
 }
 
 class AuthService {
   private static instance: AuthService;
-  private sessionTimeout: number = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
+  private sessionTimeout = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
+  private baseUrl = 'http://localhost:8000/api/v1';
 
   private constructor() {}
 
@@ -39,46 +55,56 @@ class AuthService {
   }
 
   /**
-   * Login with credentials (currently creates demo user)
+   * Login with credentials using backend API
    */
   async login(credentials: LoginCredentials): Promise<AuthResult> {
     try {
-      // Simulate API call delay
-      await this.simulateApiCall();
+      const response = await fetch(`${this.baseUrl}/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(credentials),
+      });
 
-      // For demo purposes, create a user based on credentials
-      const now = new Date();
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      // Transform backend response to our format
       const user: UserProfile = {
-        id: `user_${Date.now()}`,
-        firstName: 'Demo',
-        lastName: 'User',
-        email: credentials.email,
-        age: 30,
-        maritalStatus: 'single',
-        profession: 'Software Engineer',
-        dependents: 0,
+        id: data.user.id,
+        firstName: data.user.first_name,
+        lastName: data.user.last_name,
+        email: data.user.email,
+        age: data.user.age || 30,
+        maritalStatus: (data.user.marital_status as MaritalStatus) || 'single',
+        profession: data.user.profession || 'Software Engineer',
+        dependents: data.user.dependents || 0,
         originCountry: {
-          code: '',
+          code: data.user.origin_country_code || '',
           name: '',
           flag: '',
           region: '',
         },
         destinationCountry: {
-          code: '',
+          code: data.user.destination_country_code || '',
           name: '',
           flag: '',
           region: '',
         },
-        reasonForMoving: '',
-        createdAt: now,
-        updatedAt: now,
+        reasonForMoving: data.user.reason_for_moving || '',
+        createdAt: new Date(data.user.created_at),
+        updatedAt: new Date(data.user.updated_at),
       };
 
       const session: SessionData = {
-        sessionId: `session_${Date.now()}`,
-        createdAt: now,
-        lastActivity: now,
-        expiresAt: new Date(now.getTime() + this.sessionTimeout),
+        sessionId: data.access_token,
+        createdAt: new Date(),
+        lastActivity: new Date(),
+        expiresAt: new Date(Date.now() + this.sessionTimeout),
         isActive: true,
       };
 
@@ -106,45 +132,71 @@ class AuthService {
   }
 
   /**
-   * Create a new user account
+   * Create a new user account using backend API
    */
-  async createAccount(userData: Partial<UserProfile>): Promise<AuthResult> {
+  async createAccount(userData: RegistrationData): Promise<AuthResult> {
     try {
-      // Simulate API call delay
-      await this.simulateApiCall();
-
-      const now = new Date();
-      const user: UserProfile = {
-        id: `user_${Date.now()}`,
-        firstName: userData.firstName || '',
-        lastName: userData.lastName || '',
-        email: userData.email || '',
+      // Transform camelCase to snake_case for backend
+      const backendData = {
+        email: userData.email,
+        password: userData.password,
+        first_name: userData.firstName,
+        last_name: userData.lastName,
         age: userData.age,
-        maritalStatus: userData.maritalStatus,
+        marital_status: userData.maritalStatus,
         profession: userData.profession,
         dependents: userData.dependents,
-        originCountry: userData.originCountry || {
-          code: '',
+        origin_country_code: userData.originCountry?.code,
+        destination_country_code: userData.destinationCountry?.code,
+        reason_for_moving: userData.reasonForMoving,
+      };
+
+      const response = await fetch(`${this.baseUrl}/auth/register`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(backendData),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      // Transform backend response to our format
+      const user: UserProfile = {
+        id: data.user.id,
+        firstName: data.user.first_name,
+        lastName: data.user.last_name,
+        email: data.user.email,
+        age: data.user.age || 30,
+        maritalStatus: (data.user.marital_status as MaritalStatus) || 'single',
+        profession: data.user.profession || 'Software Engineer',
+        dependents: data.user.dependents || 0,
+        originCountry: {
+          code: data.user.origin_country_code || '',
           name: '',
           flag: '',
           region: '',
         },
-        destinationCountry: userData.destinationCountry || {
-          code: '',
+        destinationCountry: {
+          code: data.user.destination_country_code || '',
           name: '',
           flag: '',
           region: '',
         },
-        reasonForMoving: userData.reasonForMoving || '',
-        createdAt: now,
-        updatedAt: now,
+        reasonForMoving: data.user.reason_for_moving || '',
+        createdAt: new Date(data.user.created_at),
+        updatedAt: new Date(data.user.updated_at),
       };
 
       const session: SessionData = {
-        sessionId: `session_${Date.now()}`,
-        createdAt: now,
-        lastActivity: now,
-        expiresAt: new Date(now.getTime() + this.sessionTimeout),
+        sessionId: data.access_token,
+        createdAt: new Date(),
+        lastActivity: new Date(),
+        expiresAt: new Date(Date.now() + this.sessionTimeout),
         isActive: true,
       };
 
@@ -155,8 +207,8 @@ class AuthService {
       };
     } catch (error) {
       const authError: AuthError = {
-        code: 'ACCOUNT_CREATION_FAILED',
-        message: 'Failed to create account. Please try again.',
+        code: 'REGISTRATION_FAILED',
+        message: 'Registration failed. Please try again.',
         details: {
           error: error instanceof Error ? error.message : 'Unknown error',
         },
@@ -172,54 +224,102 @@ class AuthService {
   }
 
   /**
-   * Logout user and clear session
+   * Demo login using the backend demo endpoint
+   */
+  async demoLogin(): Promise<AuthResult> {
+    try {
+      const response = await fetch(`${this.baseUrl}/auth/demo-login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      // Transform backend response to our format
+      const user: UserProfile = {
+        id: data.user.id,
+        firstName: data.user.first_name,
+        lastName: data.user.last_name,
+        email: data.user.email,
+        age: data.user.age || 30,
+        maritalStatus: (data.user.marital_status as MaritalStatus) || 'single',
+        profession: data.user.profession || 'Software Engineer',
+        dependents: data.user.dependents || 0,
+        originCountry: {
+          code: data.user.origin_country_code || '',
+          name: '',
+          flag: '',
+          region: '',
+        },
+        destinationCountry: {
+          code: data.user.destination_country_code || '',
+          name: '',
+          flag: '',
+          region: '',
+        },
+        reasonForMoving: data.user.reason_for_moving || '',
+        createdAt: new Date(data.user.created_at),
+        updatedAt: new Date(data.user.updated_at),
+      };
+
+      const session: SessionData = {
+        sessionId: data.access_token,
+        createdAt: new Date(),
+        lastActivity: new Date(),
+        expiresAt: new Date(Date.now() + this.sessionTimeout),
+        isActive: true,
+      };
+
+      return {
+        user,
+        session,
+        success: true,
+      };
+    } catch (error) {
+      const authError: AuthError = {
+        code: 'DEMO_LOGIN_FAILED',
+        message: 'Demo login failed. Please try again.',
+        details: {
+          error: error instanceof Error ? error.message : 'Unknown error',
+        },
+      };
+
+      return {
+        user: {} as UserProfile,
+        session: {} as SessionData,
+        success: false,
+        error: authError,
+      };
+    }
+  }
+
+  /**
+   * Logout user
    */
   async logout(): Promise<void> {
     try {
-      // Simulate API call delay
-      await this.simulateApiCall();
-
       // In a real app, this would call the logout endpoint
-      // and invalidate the session on the server
+      // For now, we just clear the local session
+      console.log('User logged out');
     } catch (error) {
       console.error('Logout error:', error);
-      // Even if logout fails, we should still clear local session
     }
   }
 
   /**
-   * Refresh the current session
+   * Validate session
    */
-  async refreshToken(): Promise<string> {
+  async validateSession(_session: SessionData): Promise<boolean> {
     try {
-      // Simulate API call delay
-      await this.simulateApiCall();
-
-      // In a real app, this would call the refresh token endpoint
-      return `refreshed_token_${Date.now()}`;
-    } catch {
-      throw new Error('Failed to refresh token');
-    }
-  }
-
-  /**
-   * Validate if the current session is still valid
-   */
-  async validateSession(session: SessionData): Promise<boolean> {
-    try {
-      // Simulate API call delay
-      await this.simulateApiCall();
-
-      if (!session || !session.isActive) {
-        return false;
-      }
-
+      // For now, just check if session is not expired
       const now = new Date();
-      const isExpired = now > session.expiresAt;
-      const isInactive =
-        now.getTime() - session.lastActivity.getTime() > this.sessionTimeout;
-
-      return !isExpired && !isInactive;
+      return _session.isActive && now < _session.expiresAt;
     } catch (error) {
       console.error('Session validation error:', error);
       return false;
@@ -227,122 +327,24 @@ class AuthService {
   }
 
   /**
-   * Update user profile
+   * Get current authenticated user
    */
-  async updateProfile(
-    userId: string,
-    updates: ProfileUpdateData
-  ): Promise<UserProfile> {
+  async getCurrentUser(): Promise<UserProfile | null> {
     try {
-      // Simulate API call delay
-      await this.simulateApiCall();
-
-      // In a real app, this would call the API to update the user profile
-      // For now, we'll return a mock updated user
-      const updatedUser: UserProfile = {
-        id: userId,
-        firstName: updates.firstName || 'Demo',
-        lastName: updates.lastName || 'User',
-        email: 'demo@example.com',
-        age: updates.age || 30,
-        maritalStatus: updates.maritalStatus || 'single',
-        profession: updates.profession || 'Software Engineer',
-        dependents: updates.dependents || 0,
-        originCountry: {
-          code: '',
-          name: '',
-          flag: '',
-          region: '',
-        },
-        destinationCountry: {
-          code: '',
-          name: '',
-          flag: '',
-          region: '',
-        },
-        reasonForMoving: '',
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-
-      return updatedUser;
-    } catch {
-      throw new Error('Failed to update profile');
-    }
-  }
-
-  /**
-   * Check if user exists in local storage
-   */
-  async checkExistingUser(): Promise<UserProfile | null> {
-    try {
-      // Simulate API call delay
-      await this.simulateApiCall();
-
-      // In a real app, this would check the server for existing user
-      // For now, we'll return null to simulate no existing user
+      // This would typically validate the token with the backend
+      // For now, return null as we don't have a stored user
       return null;
     } catch (error) {
-      console.error('Check existing user error:', error);
+      console.error('Get current user error:', error);
       return null;
     }
   }
 
   /**
-   * Handle authentication errors
+   * Simulate API call delay (for demo purposes)
    */
-  handleAuthError(error: unknown): AuthError {
-    if (error instanceof Error) {
-      // Handle specific error types
-      if (error.message.includes('network')) {
-        return {
-          code: 'NETWORK_ERROR',
-          message: 'Network error. Please check your connection.',
-          details: { originalError: error.message },
-        };
-      }
-
-      if (error.message.includes('timeout')) {
-        return {
-          code: 'TIMEOUT_ERROR',
-          message: 'Request timeout. Please try again.',
-          details: { originalError: error.message },
-        };
-      }
-
-      return {
-        code: 'UNKNOWN_ERROR',
-        message: 'An unexpected error occurred.',
-        details: { originalError: error.message },
-      };
-    }
-
-    return {
-      code: 'UNKNOWN_ERROR',
-      message: 'An unexpected error occurred.',
-      details: { error },
-    };
-  }
-
-  /**
-   * Simulate API call delay for demo purposes
-   */
-  private async simulateApiCall(delay: number = 500): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, delay));
-  }
-
-  /**
-   * Set session timeout duration
-   */
-  setSessionTimeout(timeout: number): void {
-    this.sessionTimeout = timeout;
-  }
-
-  /**
-   * Get current session timeout
-   */
-  getSessionTimeout(): number {
-    return this.sessionTimeout;
+  private async simulateApiCall(): Promise<void> {
+    return new Promise(resolve => setTimeout(resolve, 1000));
   }
 }
 

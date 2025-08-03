@@ -1,8 +1,9 @@
 import { useNavigation } from '@react-navigation/native';
-import { Button, Card, Icon, Text } from '@rneui/themed';
+import { Button, Card, Icon, Input, Text } from '@rneui/themed';
 import React, { useEffect, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { theme } from '../constants/theme';
+import authService from '../services/authService';
 import { useUserStore } from '../stores/userStore';
 
 const LoginScreen: React.FC = () => {
@@ -10,6 +11,9 @@ const LoginScreen: React.FC = () => {
   const { user, isAuthenticated, setUser, setAuthenticating, clearAuthError } =
     useUserStore();
   const [isLoading, setIsLoading] = useState(false);
+  const [isDemoLoading, setIsDemoLoading] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
 
   useEffect(() => {
     // Check if user already exists in local storage
@@ -20,46 +24,63 @@ const LoginScreen: React.FC = () => {
   }, [user, isAuthenticated, navigation]);
 
   const handleLogin = async () => {
+    if (!email || !password) {
+      Alert.alert('Error', 'Please enter both email and password.');
+      return;
+    }
+
     setIsLoading(true);
     clearAuthError();
 
     try {
       setAuthenticating(true);
 
-      // Create a simple demo user
-      const demoUser = {
-        id: `user_${Date.now()}`,
-        firstName: 'Demo',
-        lastName: 'User',
-        email: 'demo@example.com',
-        age: 30,
-        maritalStatus: 'single' as const,
-        profession: 'Software Engineer',
-        dependents: 0,
-        originCountry: {
-          code: '',
-          name: '',
-          flag: '',
-          region: '',
-        },
-        destinationCountry: {
-          code: '',
-          name: '',
-          flag: '',
-          region: '',
-        },
-        reasonForMoving: '',
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
+      const result = await authService.login({ email, password });
 
-      setUser(demoUser);
-      navigation.navigate('Main' as never);
+      if (result.success) {
+        setUser(result.user);
+        navigation.navigate('Main' as never);
+      } else {
+        Alert.alert(
+          'Login Failed',
+          result.error?.message || 'Login failed. Please try again.'
+        );
+      }
     } catch (error) {
       Alert.alert('Error', 'Failed to log in. Please try again.');
       console.error('Login error:', error);
     } finally {
       setIsLoading(false);
+      setAuthenticating(false);
+    }
+  };
+
+  const handleDemoLogin = async () => {
+    setIsDemoLoading(true);
+    clearAuthError();
+
+    try {
+      setAuthenticating(true);
+
+      const result = await authService.demoLogin();
+
+      if (result.success) {
+        setUser(result.user);
+        navigation.navigate('Main' as never);
+      } else {
+        Alert.alert(
+          'Demo Login Failed',
+          result.error?.message || 'Demo login failed. Please try again.'
+        );
+      }
+    } catch (error) {
+      Alert.alert(
+        'Error',
+        'Failed to log in with demo account. Please try again.'
+      );
+      console.error('Demo login error:', error);
+    } finally {
+      setIsDemoLoading(false);
       setAuthenticating(false);
     }
   };
@@ -70,90 +91,72 @@ const LoginScreen: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Icon
-          name="login"
-          size={60}
-          color={theme.colors.primary}
-          style={styles.headerIcon}
-        />
-        <Text h2 style={styles.title}>
-          Welcome Back
-        </Text>
-        <Text style={styles.subtitle}>
-          Sign in to continue your migration journey
-        </Text>
-      </View>
+      <Card containerStyle={styles.card}>
+        <Card.Title style={styles.title}>Welcome to Migrate</Card.Title>
+        <Card.Divider />
 
-      <Card containerStyle={styles.loginCard}>
-        <View style={styles.content}>
-          <View style={styles.statusContainer}>
+        <Input
+          placeholder="Email"
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          keyboardType="email-address"
+          leftIcon={
             <Icon
-              name={user ? 'check-circle' : 'info'}
-              size={24}
-              color={user ? '#10B981' : theme.colors.primary}
-              style={styles.statusIcon}
+              name="email"
+              type="material"
+              size={20}
+              color={theme.colors.primary}
             />
-            <Text style={styles.description}>
-              {user
-                ? 'You are already logged in. Click continue to access your account.'
-                : 'No existing account found. Click login to create a demo account or sign up for a new account.'}
-            </Text>
-          </View>
+          }
+          containerStyle={styles.inputContainer}
+        />
 
-          <View style={styles.buttonContainer}>
-            <Button
-              title={user ? 'Continue to App' : 'Login (Demo)'}
-              onPress={handleLogin}
-              loading={isLoading}
-              disabled={isLoading}
-              containerStyle={styles.loginButton}
-              buttonStyle={styles.loginButtonStyle}
-              icon={{
-                name: user ? 'home' : 'login',
-                color: '#FFFFFF',
-                size: 16,
-              }}
+        <Input
+          placeholder="Password"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          leftIcon={
+            <Icon
+              name="lock"
+              type="material"
+              size={20}
+              color={theme.colors.primary}
             />
+          }
+          containerStyle={styles.inputContainer}
+        />
 
-            {!user && (
-              <Button
-                title="Sign Up Instead"
-                type="outline"
-                onPress={handleSignUpInstead}
-                containerStyle={styles.signUpButton}
-                buttonStyle={styles.signUpButtonStyle}
-                icon={{
-                  name: 'person-add',
-                  color: theme.colors.primary,
-                  size: 16,
-                }}
-              />
-            )}
+        <Button
+          title={isLoading ? 'Signing In...' : 'Sign In'}
+          onPress={handleLogin}
+          loading={isLoading}
+          disabled={isLoading || isDemoLoading}
+          containerStyle={styles.buttonContainer}
+        />
 
-            <Button
-              title="Back to Welcome"
-              type="clear"
-              onPress={() => navigation.goBack()}
-              containerStyle={styles.backButton}
-              titleStyle={styles.backButtonText}
-              icon={{
-                name: 'arrow-back',
-                color: theme.colors.textSecondary,
-                size: 16,
-              }}
-            />
-          </View>
+        <Text style={styles.orText}>or</Text>
+
+        <Button
+          title={isDemoLoading ? 'Loading Demo...' : 'Try Demo'}
+          onPress={handleDemoLogin}
+          loading={isDemoLoading}
+          disabled={isLoading || isDemoLoading}
+          type="outline"
+          containerStyle={styles.buttonContainer}
+        />
+
+        <View style={styles.signUpContainer}>
+          <Text style={styles.signUpText}>Don't have an account? </Text>
+          <Button
+            title="Sign Up"
+            type="clear"
+            onPress={handleSignUpInstead}
+            titleStyle={styles.signUpButton}
+          />
         </View>
       </Card>
-
-      <View style={styles.footer}>
-        <Icon name="info" size={16} color={theme.colors.textSecondary} />
-        <Text style={styles.footerText}>
-          Note: This is a demo version. Real Auth0 authentication will be
-          implemented later.
-        </Text>
-      </View>
     </View>
   );
 };
@@ -162,92 +165,52 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: theme.colors.background,
-    padding: 16,
+    justifyContent: 'center',
+    padding: 20,
   },
-  header: {
-    alignItems: 'center',
-    marginTop: 60,
-    marginBottom: 32,
-  },
-  headerIcon: {
-    marginBottom: 16,
+  card: {
+    borderRadius: 12,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
   },
   title: {
-    textAlign: 'center',
-    marginBottom: 8,
-    color: theme.colors.textPrimary,
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: theme.colors.primary,
   },
-  subtitle: {
-    textAlign: 'center',
-    fontSize: 16,
-    lineHeight: 24,
-    color: theme.colors.textSecondary,
-    paddingHorizontal: 20,
-  },
-  loginCard: {
-    borderRadius: 12,
-    margin: 0,
-    flex: 1,
-  },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  statusContainer: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    marginBottom: 32,
-    paddingHorizontal: 16,
-  },
-  statusIcon: {
-    marginRight: 12,
-    marginTop: 2,
-  },
-  description: {
-    fontSize: 16,
-    lineHeight: 24,
-    color: theme.colors.textSecondary,
-    textAlign: 'left',
-    flex: 1,
+  inputContainer: {
+    marginBottom: 16,
   },
   buttonContainer: {
-    gap: 16,
-  },
-  loginButton: {
+    marginTop: 8,
     marginBottom: 8,
   },
-  loginButtonStyle: {
-    backgroundColor: theme.colors.primary,
-    borderRadius: 12,
-    paddingVertical: 16,
+  orText: {
+    textAlign: 'center',
+    marginVertical: 16,
+    color: theme.colors.gray300,
+    fontSize: 16,
   },
-  signUpButton: {
-    marginBottom: 8,
-  },
-  signUpButtonStyle: {
-    borderColor: theme.colors.primary,
-    borderRadius: 12,
-    paddingVertical: 16,
-  },
-  backButton: {
+  signUpContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
     marginTop: 16,
   },
-  backButtonText: {
-    color: theme.colors.textSecondary,
+  signUpText: {
+    color: theme.colors.gray400,
+    fontSize: 14,
   },
-  footer: {
-    marginTop: 24,
-    paddingHorizontal: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  footerText: {
-    fontSize: 12,
-    color: theme.colors.textSecondary,
-    textAlign: 'center',
-    fontStyle: 'italic',
-    marginLeft: 8,
+  signUpButton: {
+    color: theme.colors.primary,
+    fontSize: 14,
+    fontWeight: 'bold',
   },
 });
 

@@ -1,11 +1,14 @@
-import React from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
-import { Text, Button, Icon } from '@rneui/themed';
 import { useNavigation } from '@react-navigation/native';
+import { Button, Icon, Text } from '@rneui/themed';
+import React from 'react';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { theme } from '../constants/theme';
+import authService from '../services/authService';
+import { useUserStore } from '../stores/userStore';
 
 const WelcomeScreen: React.FC = () => {
   const navigation = useNavigation();
+  const { setUser, setAuthenticating, clearAuthError } = useUserStore();
 
   const handleSignUp = () => {
     navigation.navigate('AccountCreation' as never);
@@ -13,6 +16,33 @@ const WelcomeScreen: React.FC = () => {
 
   const handleLogIn = () => {
     navigation.navigate('Login' as never);
+  };
+
+  const handleDemoLogin = async () => {
+    try {
+      setAuthenticating(true);
+      clearAuthError();
+
+      const result = await authService.demoLogin();
+
+      if (result.success) {
+        setUser(result.user);
+        navigation.navigate('Main' as never);
+      } else {
+        Alert.alert(
+          'Demo Login Failed',
+          result.error?.message || 'Demo login failed. Please try again.'
+        );
+      }
+    } catch (error) {
+      Alert.alert(
+        'Error',
+        'Failed to log in with demo account. Please try again.'
+      );
+      console.error('Demo login error:', error);
+    } finally {
+      setAuthenticating(false);
+    }
   };
 
   return (
@@ -95,6 +125,14 @@ const WelcomeScreen: React.FC = () => {
           containerStyle={styles.secondaryButton}
           buttonStyle={styles.secondaryButtonStyle}
         />
+
+        <Button
+          title="Try Demo"
+          type="clear"
+          onPress={handleDemoLogin}
+          containerStyle={styles.demoButton}
+          titleStyle={styles.demoButtonText}
+        />
       </View>
     </ScrollView>
   );
@@ -176,6 +214,13 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.primary,
     borderRadius: 12,
     paddingVertical: 16,
+  },
+  demoButton: {
+    marginTop: 16,
+  },
+  demoButtonText: {
+    color: theme.colors.primary,
+    fontWeight: '600',
   },
 });
 

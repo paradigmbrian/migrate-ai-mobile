@@ -1,17 +1,10 @@
 import { useNavigation } from '@react-navigation/native';
 import { Button, Card, Icon, Input, Text } from '@rneui/themed';
 import React, { useState } from 'react';
-import {
-  Alert,
-  ScrollView,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { theme } from '../constants/theme';
 import authService from '../services/authService';
 import { useUserStore } from '../stores/userStore';
-import { MaritalStatus } from '../types';
 
 interface FormData {
   firstName: string;
@@ -19,10 +12,7 @@ interface FormData {
   email: string;
   password: string;
   confirmPassword: string;
-  age: string;
-  maritalStatus: MaritalStatus | '';
-  profession: string;
-  dependents: string;
+  birthdate: string;
 }
 
 interface FormErrors {
@@ -31,107 +21,156 @@ interface FormErrors {
   email?: string;
   password?: string;
   confirmPassword?: string;
-  age?: string;
-  maritalStatus?: string;
-  profession?: string;
-  dependents?: string;
+  birthdate?: string;
 }
-
-const MARITAL_STATUS_OPTIONS: { value: MaritalStatus; label: string }[] = [
-  { value: 'single', label: 'Single' },
-  { value: 'married', label: 'Married' },
-  { value: 'divorced', label: 'Divorced' },
-  { value: 'widowed', label: 'Widowed' },
-];
 
 const AccountCreationScreen: React.FC = () => {
   const navigation = useNavigation();
   const { setUser, setAuthenticating, clearAuthError } = useUserStore();
   const [isLoading, setIsLoading] = useState(false);
-  const [showMaritalDropdown, setShowMaritalDropdown] = useState(false);
   const [formData, setFormData] = useState<FormData>({
     firstName: '',
     lastName: '',
     email: '',
     password: '',
     confirmPassword: '',
-    age: '',
-    maritalStatus: '',
-    profession: '',
-    dependents: '',
+    birthdate: '',
   });
   const [errors, setErrors] = useState<FormErrors>({});
 
   const validateForm = (): boolean => {
+    console.log('🔍 Starting form validation...');
+    console.log('📝 Current form data:', formData);
+
     const newErrors: FormErrors = {};
 
     // First Name validation
+    console.log('🔍 Validating first name:', formData.firstName);
     if (!formData.firstName.trim()) {
       newErrors.firstName = 'First name is required';
+      console.log('❌ First name validation failed: required');
     } else if (formData.firstName.trim().length < 2) {
       newErrors.firstName = 'First name must be at least 2 characters';
+      console.log('❌ First name validation failed: too short');
+    } else {
+      console.log('✅ First name validation passed');
     }
 
     // Last Name validation
+    console.log('🔍 Validating last name:', formData.lastName);
     if (!formData.lastName.trim()) {
       newErrors.lastName = 'Last name is required';
+      console.log('❌ Last name validation failed: required');
     } else if (formData.lastName.trim().length < 2) {
       newErrors.lastName = 'Last name must be at least 2 characters';
+      console.log('❌ Last name validation failed: too short');
+    } else {
+      console.log('✅ Last name validation passed');
     }
 
     // Email validation
+    console.log('🔍 Validating email:', formData.email);
     if (!formData.email.trim()) {
       newErrors.email = 'Email is required';
+      console.log('❌ Email validation failed: required');
     } else if (!/\S+@\S+\.\S/.test(formData.email)) {
       newErrors.email = 'Email address is invalid';
+      console.log('❌ Email validation failed: invalid format');
+    } else {
+      console.log('✅ Email validation passed');
     }
 
     // Password validation
+    console.log('🔍 Validating password:', formData.password);
     if (!formData.password.trim()) {
       newErrors.password = 'Password is required';
+      console.log('❌ Password validation failed: required');
     } else if (formData.password.trim().length < 8) {
       newErrors.password = 'Password must be at least 8 characters';
+      console.log('❌ Password validation failed: too short');
+    } else if (!/(?=.*[a-z])/.test(formData.password)) {
+      newErrors.password =
+        'Password must contain at least one lowercase letter';
+      console.log('❌ Password validation failed: missing lowercase');
+    } else if (!/(?=.*[A-Z])/.test(formData.password)) {
+      newErrors.password =
+        'Password must contain at least one uppercase letter';
+      console.log('❌ Password validation failed: missing uppercase');
+    } else if (!/(?=.*\d)/.test(formData.password)) {
+      newErrors.password = 'Password must contain at least one number';
+      console.log('❌ Password validation failed: missing number');
+    } else if (!/(?=.*[@$!%*?&])/.test(formData.password)) {
+      newErrors.password =
+        'Password must contain at least one special character (@$!%*?&)';
+      console.log('❌ Password validation failed: missing special character');
+    } else {
+      console.log('✅ Password validation passed');
     }
 
     // Confirm Password validation
+    console.log('🔍 Validating confirm password:', formData.confirmPassword);
     if (!formData.confirmPassword.trim()) {
       newErrors.confirmPassword = 'Please confirm your password';
+      console.log('❌ Confirm password validation failed: required');
     } else if (formData.password !== formData.confirmPassword) {
       newErrors.confirmPassword = 'Passwords do not match';
+      console.log(
+        '❌ Confirm password validation failed: passwords do not match'
+      );
+    } else {
+      console.log('✅ Confirm password validation passed');
     }
 
-    // Age validation
-    if (!formData.age.trim()) {
-      newErrors.age = 'Age is required';
+    // Birthdate validation
+    console.log('🔍 Validating birthdate:', formData.birthdate);
+    if (!formData.birthdate.trim()) {
+      newErrors.birthdate = 'Birthdate is required';
+      console.log('❌ Birthdate validation failed: required');
     } else {
-      const age = parseInt(formData.age);
-      if (isNaN(age) || age < 18 || age > 100) {
-        newErrors.age = 'Age must be between 18 and 100';
+      const birthdateRegex = /^\d{4}-\d{2}-\d{2}$/;
+      if (!birthdateRegex.test(formData.birthdate)) {
+        newErrors.birthdate = 'Birthdate must be in YYYY-MM-DD format';
+        console.log('❌ Birthdate validation failed: invalid format');
+      } else {
+        const birthDate = new Date(formData.birthdate);
+        const currentDate = new Date();
+        const minDate = new Date('1900-01-01');
+
+        if (birthDate < minDate || birthDate > currentDate) {
+          newErrors.birthdate =
+            'Birthdate must be between 1900 and current year';
+          console.log('❌ Birthdate validation failed: out of range');
+        } else {
+          // Check if user is at least 18 years old
+          let age = currentDate.getFullYear() - birthDate.getFullYear();
+          const monthDiff = currentDate.getMonth() - birthDate.getMonth();
+          if (
+            monthDiff < 0 ||
+            (monthDiff === 0 && currentDate.getDate() < birthDate.getDate())
+          ) {
+            age--;
+          }
+          if (age < 18) {
+            newErrors.birthdate = 'You must be at least 18 years old';
+            console.log('❌ Birthdate validation failed: under 18');
+          } else {
+            console.log('✅ Birthdate validation passed');
+          }
+        }
       }
     }
 
-    // Marital Status validation
-    if (!formData.maritalStatus.trim()) {
-      newErrors.maritalStatus = 'Marital status is required';
-    }
-
-    // Profession validation
-    if (!formData.profession.trim()) {
-      newErrors.profession = 'Profession is required';
-    }
-
-    // Dependents validation
-    if (!formData.dependents.trim()) {
-      newErrors.dependents = 'Number of dependents is required';
-    } else {
-      const dependents = parseInt(formData.dependents);
-      if (isNaN(dependents) || dependents < 0) {
-        newErrors.dependents = 'Dependents must be a positive number';
-      }
-    }
+    console.log(
+      '🔍 Validation complete. Errors found:',
+      Object.keys(newErrors)
+    );
+    console.log('📋 Error details:', newErrors);
 
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    const isValid = Object.keys(newErrors).length === 0;
+    console.log('🎯 Form validation result:', isValid ? 'PASSED' : 'FAILED');
+
+    return isValid;
   };
 
   const handleInputChange = (field: keyof FormData, value: string) => {
@@ -142,20 +181,6 @@ const AccountCreationScreen: React.FC = () => {
     }
   };
 
-  const handleMaritalStatusSelect = (status: MaritalStatus) => {
-    setFormData(prev => ({ ...prev, maritalStatus: status }));
-    setShowMaritalDropdown(false);
-    if (errors.maritalStatus) {
-      setErrors(prev => ({ ...prev, maritalStatus: undefined }));
-    }
-  };
-
-  const getMaritalStatusLabel = (value: MaritalStatus | ''): string => {
-    if (!value) return '';
-    const option = MARITAL_STATUS_OPTIONS.find(opt => opt.value === value);
-    return option ? option.label : '';
-  };
-
   const getFormProgress = (): number => {
     const fields = [
       'firstName',
@@ -163,10 +188,7 @@ const AccountCreationScreen: React.FC = () => {
       'email',
       'password',
       'confirmPassword',
-      'age',
-      'maritalStatus',
-      'profession',
-      'dependents',
+      'birthdate',
     ];
     const filledFields = fields.filter(field => {
       const value = formData[field as keyof FormData];
@@ -176,55 +198,60 @@ const AccountCreationScreen: React.FC = () => {
   };
 
   const handleSubmit = async () => {
+    console.log('🔵 handleSubmit called');
+
     if (!validateForm()) {
+      console.log('❌ Form validation failed');
       return;
     }
+
+    console.log('✅ Form validation passed');
+    console.log('📝 Form data:', formData);
 
     setIsLoading(true);
     clearAuthError();
 
     try {
+      console.log('🔄 Setting authenticating state...');
       setAuthenticating(true);
 
       const userData = {
         firstName: formData.firstName.trim(),
         lastName: formData.lastName.trim(),
-        age: parseInt(formData.age),
-        maritalStatus: formData.maritalStatus as MaritalStatus,
-        profession: formData.profession.trim(),
-        dependents: parseInt(formData.dependents),
+        birthdate: formData.birthdate.trim(),
         email: formData.email.trim(),
         password: formData.password.trim(),
-        originCountry: {
-          code: '',
-          name: '',
-          flag: '',
-          region: '',
-        },
-        destinationCountry: {
-          code: '',
-          name: '',
-          flag: '',
-          region: '',
-        },
-        reasonForMoving: '',
       };
+
+      console.log('📤 Calling authService.createAccount with data:', userData);
 
       const result = await authService.createAccount(userData);
 
+      console.log('📥 authService.createAccount result:', result);
+
       if (result.success && result.user) {
+        console.log(
+          '✅ Account creation successful, setting user and navigating'
+        );
         setUser(result.user);
         navigation.navigate('Main' as never);
       } else {
+        console.log('❌ Account creation failed:', result.error);
         Alert.alert(
           'Account Creation Failed',
           result.error?.message || 'Failed to create account. Please try again.'
         );
       }
     } catch (error) {
+      console.error('💥 Account creation error:', error);
+      console.error('💥 Error details:', {
+        message: error instanceof Error ? error.message : 'Unknown error',
+        stack: error instanceof Error ? error.stack : 'No stack trace',
+        error: error,
+      });
       Alert.alert('Error', 'Failed to create account. Please try again.');
-      console.error('Account creation error:', error);
     } finally {
+      console.log('🏁 Setting loading and authenticating to false');
       setIsLoading(false);
       setAuthenticating(false);
     }
@@ -296,6 +323,22 @@ const AccountCreationScreen: React.FC = () => {
           />
 
           <Input
+            label="Birthdate"
+            value={formData.birthdate}
+            onChangeText={value => handleInputChange('birthdate', value)}
+            errorMessage={errors.birthdate}
+            keyboardType="numeric"
+            containerStyle={styles.inputContainer}
+            placeholder="YYYY-MM-DD"
+            leftIcon={
+              <Icon name="cake" size={20} color={theme.colors.primary} />
+            }
+          />
+
+          <Text style={styles.helpText}>
+            Format: YYYY-MM-DD (e.g., 1990-01-15)
+          </Text>
+          <Input
             label="Password"
             value={formData.password}
             onChangeText={value => handleInputChange('password', value)}
@@ -308,6 +351,11 @@ const AccountCreationScreen: React.FC = () => {
               <Icon name="lock" size={20} color={theme.colors.primary} />
             }
           />
+
+          <Text style={styles.helpText}>
+            Password must contain: 8+ characters, uppercase, lowercase, number,
+            and special character (@$!%*?&)
+          </Text>
 
           <Input
             label="Confirm Password"
@@ -322,107 +370,7 @@ const AccountCreationScreen: React.FC = () => {
               <Icon name="lock" size={20} color={theme.colors.primary} />
             }
           />
-
-          <Input
-            label="Age"
-            value={formData.age}
-            onChangeText={value => handleInputChange('age', value)}
-            errorMessage={errors.age}
-            keyboardType="numeric"
-            containerStyle={styles.inputContainer}
-            placeholder="18-100"
-            leftIcon={
-              <Icon name="cake" size={20} color={theme.colors.primary} />
-            }
-          />
         </View>
-
-        <View style={styles.formSection}>
-          <Text style={styles.sectionTitle}>Additional Information</Text>
-
-          {/* Marital Status Dropdown */}
-          <View style={styles.dropdownContainer}>
-            <Text style={styles.inputLabel}>Marital Status</Text>
-            <TouchableOpacity
-              style={[
-                styles.dropdownButton,
-                errors.maritalStatus && styles.dropdownError,
-              ]}
-              onPress={() => setShowMaritalDropdown(!showMaritalDropdown)}
-            >
-              <Text
-                style={[
-                  styles.dropdownText,
-                  !formData.maritalStatus && styles.placeholderText,
-                ]}
-              >
-                {formData.maritalStatus
-                  ? getMaritalStatusLabel(formData.maritalStatus)
-                  : 'Select your marital status'}
-              </Text>
-              <Icon
-                name={
-                  showMaritalDropdown
-                    ? 'keyboard-arrow-up'
-                    : 'keyboard-arrow-down'
-                }
-                size={24}
-                color={theme.colors.primary}
-              />
-            </TouchableOpacity>
-
-            {showMaritalDropdown && (
-              <View style={styles.dropdownOptions}>
-                {MARITAL_STATUS_OPTIONS.map(option => (
-                  <TouchableOpacity
-                    key={option.value}
-                    style={styles.dropdownOption}
-                    onPress={() => handleMaritalStatusSelect(option.value)}
-                  >
-                    <Text style={styles.dropdownOptionText}>
-                      {option.label}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            )}
-
-            {errors.maritalStatus && (
-              <Text style={styles.errorText}>{errors.maritalStatus}</Text>
-            )}
-          </View>
-
-          <Input
-            label="Profession"
-            value={formData.profession}
-            onChangeText={value => handleInputChange('profession', value)}
-            errorMessage={errors.profession}
-            autoCapitalize="words"
-            containerStyle={styles.inputContainer}
-            placeholder="e.g., Software Engineer, Teacher, etc."
-            leftIcon={
-              <Icon name="work" size={20} color={theme.colors.primary} />
-            }
-          />
-
-          <Input
-            label="Number of Dependents"
-            value={formData.dependents}
-            onChangeText={value => handleInputChange('dependents', value)}
-            errorMessage={errors.dependents}
-            keyboardType="numeric"
-            containerStyle={styles.inputContainer}
-            placeholder="0, 1, 2, 3+"
-            leftIcon={
-              <Icon
-                name="family-restroom"
-                size={20}
-                color={theme.colors.primary}
-              />
-            }
-          />
-        </View>
-
         <View style={styles.buttonContainer}>
           <Button
             title="Create Account"
@@ -520,69 +468,6 @@ const styles = StyleSheet.create({
   inputContainer: {
     marginBottom: 16,
   },
-  dropdownContainer: {
-    marginBottom: 16,
-  },
-  inputLabel: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: theme.colors.textPrimary,
-    marginBottom: 8,
-  },
-  dropdownButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderWidth: 1,
-    borderColor: '#D1D5DB',
-    borderRadius: 8,
-    backgroundColor: '#FFFFFF',
-  },
-  dropdownError: {
-    borderColor: '#EF4444',
-  },
-  dropdownText: {
-    fontSize: 16,
-    color: theme.colors.textPrimary,
-    flex: 1,
-  },
-  placeholderText: {
-    color: '#9CA3AF',
-  },
-  dropdownOptions: {
-    position: 'absolute',
-    top: '100%',
-    left: 0,
-    right: 0,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#D1D5DB',
-    borderRadius: 8,
-    marginTop: 4,
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    zIndex: 1000,
-  },
-  dropdownOption: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
-  },
-  dropdownOptionText: {
-    fontSize: 16,
-    color: theme.colors.textPrimary,
-  },
-  errorText: {
-    fontSize: 14,
-    color: '#EF4444',
-    marginTop: 4,
-  },
   buttonContainer: {
     gap: 12,
     marginTop: 8,
@@ -602,6 +487,12 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.primary,
     borderRadius: 12,
     paddingVertical: 16,
+  },
+  helpText: {
+    fontSize: 14,
+    color: theme.colors.textSecondary,
+    marginTop: 4,
+    paddingHorizontal: 16,
   },
 });
 

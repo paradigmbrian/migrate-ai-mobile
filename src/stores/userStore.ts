@@ -1,16 +1,16 @@
-import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { UserProfile, OnboardingFormData } from '../types';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { ProfileStatus, ProfileUpdateData } from '../services/profileService';
+import realtimeService, { ConnectionStatus } from '../services/realtimeService';
+import { OnboardingFormData, UserProfile } from '../types';
 
-// Authentication error types
 export interface AuthError {
   code: string;
   message: string;
   details?: Record<string, unknown>;
 }
 
-// Session management types
 export interface SessionData {
   sessionId: string;
   createdAt: Date;
@@ -24,6 +24,16 @@ interface UserState {
   user: UserProfile | null;
   isAuthenticated: boolean;
   isOnboardingComplete: boolean;
+
+  // Profile management
+  profileStatus: ProfileStatus | null;
+  isProfileLoading: boolean;
+  isProfileUpdating: boolean;
+
+  // Real-time sync
+  connectionStatus: ConnectionStatus | null;
+  lastSyncTime: Date | null;
+  pendingProfileChanges: ProfileUpdateData[];
 
   // Session management
   session: SessionData | null;
@@ -40,8 +50,11 @@ interface UserState {
 
   // Actions
   setUser: (user: UserProfile) => void;
+  setUserAndSession: (user: UserProfile, session: SessionData) => void;
   createUser: (userData: Partial<UserProfile>) => Promise<void>;
   updateUser: (updates: Partial<UserProfile>) => Promise<void>;
+  updateUserProfile: (updates: ProfileUpdateData) => Promise<void>;
+  setProfileStatus: (status: ProfileStatus) => void;
   completeOnboarding: (formData: OnboardingFormData) => void;
   logout: () => Promise<void>;
   refreshSession: () => Promise<void>;
@@ -50,6 +63,25 @@ interface UserState {
   setLoading: (loading: boolean) => void;
   setUpdating: (updating: boolean) => void;
   setAuthenticating: (authenticating: boolean) => void;
+  setProfileLoading: (loading: boolean) => void;
+  setProfileUpdating: (updating: boolean) => void;
+
+  // Real-time actions
+  setConnectionStatus: (status: ConnectionStatus) => void;
+  addPendingChange: (change: ProfileUpdateData) => void;
+  clearPendingChanges: () => void;
+  setLastSyncTime: (time: Date) => void;
+  startRealtimeSync: (userId: string, token: string) => void;
+  stopRealtimeSync: () => void;
+
+  // Cleanup method for app shutdown
+  destroy: () => void;
+
+  // Session validation on initialization
+  validateStoredSession: () => void;
+
+  // Debug function to clear all stored data
+  clearAllData: () => void;
 }
 
 export const useUserStore = create<UserState>()(
@@ -59,6 +91,12 @@ export const useUserStore = create<UserState>()(
       user: null,
       isAuthenticated: false,
       isOnboardingComplete: false,
+      profileStatus: null,
+      isProfileLoading: false,
+      isProfileUpdating: false,
+      connectionStatus: null,
+      lastSyncTime: null,
+      pendingProfileChanges: [],
       session: null,
       isSessionValid: false,
       lastActivity: null,
@@ -87,6 +125,37 @@ export const useUserStore = create<UserState>()(
           lastActivity: now,
           authError: null,
         });
+
+        // Start real-time sync for the user
+        if (user.id) {
+          get().startRealtimeSync(user.id, session.sessionId);
+        }
+      },
+
+      setUserAndSession: (user: UserProfile, session: SessionData) => {
+        console.log('🔵 setUserAndSession called');
+        console.log('👤 User:', { id: user.id, email: user.email });
+        console.log('🔑 Session:', {
+          sessionId: session.sessionId?.substring(0, 20) + '...',
+          isActive: session.isActive,
+        });
+
+        const now = new Date();
+
+        set({
+          user,
+          isAuthenticated: true,
+          isOnboardingComplete: true,
+          session,
+          isSessionValid: true,
+          lastActivity: now,
+          authError: null,
+        });
+
+        // Start real-time sync for the user
+        if (user.id) {
+          get().startRealtimeSync(user.id, session.sessionId);
+        }
       },
 
       createUser: async (userData: Partial<UserProfile>) => {
@@ -99,6 +168,7 @@ export const useUserStore = create<UserState>()(
             firstName: userData.firstName || '',
             lastName: userData.lastName || '',
             email: userData.email || '',
+            birthdate: userData.birthdate,
             originCountry: userData.originCountry || {
               code: '',
               name: '',
@@ -112,7 +182,6 @@ export const useUserStore = create<UserState>()(
               region: '',
             },
             reasonForMoving: userData.reasonForMoving || '',
-            age: userData.age,
             maritalStatus: userData.maritalStatus,
             profession: userData.profession,
             dependents: userData.dependents,
@@ -137,6 +206,9 @@ export const useUserStore = create<UserState>()(
             lastActivity: now,
             authError: null,
           });
+
+          // Start real-time sync
+          get().startRealtimeSync(newUser.id, session.sessionId);
         } catch (error) {
           const authError: AuthError = {
             code: 'USER_CREATION_FAILED',
@@ -165,6 +237,37 @@ export const useUserStore = create<UserState>()(
         }
       },
 
+      updateUserProfile: async (updates: ProfileUpdateData) => {
+        const currentUser = get().user;
+        if (currentUser) {
+          // Optimistically update the UI
+          const optimisticUser = {
+            ...currentUser,
+            firstName: updates.firstName || currentUser.firstName,
+            lastName: updates.lastName || currentUser.lastName,
+            updatedAt: new Date(),
+          };
+
+          set({
+            user: optimisticUser,
+            isProfileUpdating: true,
+          });
+
+          // Queue the change for real-time sync
+          get().addPendingChange(updates);
+          realtimeService.queueProfileUpdate(updates);
+
+          // Update local store
+          set({
+            user: optimisticUser,
+          });
+        }
+      },
+
+      setProfileStatus: (status: ProfileStatus) => {
+        set({ profileStatus: status });
+      },
+
       completeOnboarding: (formData: OnboardingFormData) => {
         // In a real app, this would call an API to create the user
         const newUser: UserProfile = {
@@ -172,6 +275,7 @@ export const useUserStore = create<UserState>()(
           firstName: formData.firstName,
           lastName: formData.lastName,
           email: formData.email,
+          birthdate: formData.birthdate,
           originCountry: {
             code: formData.originCountry,
             name: '',
@@ -185,7 +289,6 @@ export const useUserStore = create<UserState>()(
             region: '',
           }, // Will be populated from API
           reasonForMoving: formData.reasonForMoving,
-          age: formData.age,
           maritalStatus: formData.maritalStatus,
           profession: formData.profession,
           dependents: formData.dependents || 0,
@@ -201,10 +304,19 @@ export const useUserStore = create<UserState>()(
       },
 
       logout: async () => {
+        // Stop real-time sync
+        get().stopRealtimeSync();
+
         set({
           user: null,
           isAuthenticated: false,
           isOnboardingComplete: false,
+          profileStatus: null,
+          isProfileLoading: false,
+          isProfileUpdating: false,
+          connectionStatus: null,
+          lastSyncTime: null,
+          pendingProfileChanges: [],
           session: null,
           isSessionValid: false,
           lastActivity: null,
@@ -249,46 +361,136 @@ export const useUserStore = create<UserState>()(
       setAuthenticating: (authenticating: boolean) => {
         set({ isAuthenticating: authenticating });
       },
+
+      setProfileLoading: (loading: boolean) => {
+        set({ isProfileLoading: loading });
+      },
+
+      setProfileUpdating: (updating: boolean) => {
+        set({ isProfileUpdating: updating });
+      },
+
+      // Real-time actions
+      setConnectionStatus: (status: ConnectionStatus) => {
+        set({ connectionStatus: status });
+      },
+
+      addPendingChange: (change: ProfileUpdateData) => {
+        set(state => ({
+          pendingProfileChanges: [...state.pendingProfileChanges, change],
+        }));
+      },
+
+      clearPendingChanges: () => {
+        set({ pendingProfileChanges: [] });
+        realtimeService.clearPendingChanges();
+      },
+
+      setLastSyncTime: (time: Date) => {
+        set({ lastSyncTime: time });
+      },
+
+      startRealtimeSync: (userId: string, token: string) => {
+        realtimeService.startSync(userId, token);
+
+        // Set up listener for real-time updates
+        realtimeService.addListener('user-store', update => {
+          if (update.type === 'profile_sync') {
+            // Update user profile from server
+            const profileData = update.data.profile;
+            const currentUser = get().user;
+            if (currentUser && profileData.id === currentUser.id) {
+              set({
+                user: {
+                  ...currentUser,
+                  firstName: profileData.first_name,
+                  lastName: profileData.last_name,
+                  birthdate: profileData.birthdate,
+                  updatedAt: new Date(profileData.updated_at),
+                },
+                lastSyncTime: update.data.timestamp,
+              });
+            }
+          } else if (update.type === 'connection_status') {
+            set({ connectionStatus: update.data.status });
+          }
+        });
+      },
+
+      stopRealtimeSync: () => {
+        realtimeService.stopSync();
+        realtimeService.removeListener('user-store');
+      },
+
+      // Cleanup method for app shutdown
+      destroy: () => {
+        realtimeService.destroy();
+      },
+
+      // Session validation on initialization
+      validateStoredSession: () => {
+        const state = get();
+        const session = state.session;
+
+        if (session) {
+          const now = new Date();
+          const isExpired = now > session.expiresAt;
+
+          if (isExpired) {
+            console.log('Stored session is expired, clearing...');
+            set({
+              user: null,
+              isAuthenticated: false,
+              isOnboardingComplete: false,
+              session: null,
+              isSessionValid: false,
+              lastActivity: null,
+              authError: null,
+            });
+          } else {
+            console.log('Stored session is valid');
+            set({ isSessionValid: true });
+          }
+        }
+      },
+
+      // Debug function to clear all stored data
+      clearAllData: () => {
+        console.log('🧹 Clearing all stored data...');
+        set({
+          user: null,
+          isAuthenticated: false,
+          isOnboardingComplete: false,
+          profileStatus: null,
+          isProfileLoading: false,
+          isProfileUpdating: false,
+          connectionStatus: null,
+          lastSyncTime: null,
+          pendingProfileChanges: [],
+          session: null,
+          isSessionValid: false,
+          lastActivity: null,
+          isLoading: false,
+          isUpdating: false,
+          isAuthenticating: false,
+          authError: null,
+        });
+      },
     }),
     {
-      name: 'user-storage',
+      name: 'user-store',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: state => ({
         user: state.user,
         isAuthenticated: state.isAuthenticated,
         isOnboardingComplete: state.isOnboardingComplete,
+        profileStatus: state.profileStatus,
         session: state.session,
-        isSessionValid: state.isSessionValid,
         lastActivity: state.lastActivity,
-        authError: null, // Don't persist errors
+        connectionStatus: state.connectionStatus,
+        lastSyncTime: state.lastSyncTime,
+        pendingProfileChanges: state.pendingProfileChanges,
       }),
-      onRehydrateStorage: () => state => {
-        if (state) {
-          // Convert date strings back to Date objects for user
-          if (state.user) {
-            state.user = {
-              ...state.user,
-              createdAt: new Date(state.user.createdAt),
-              updatedAt: new Date(state.user.updatedAt),
-            };
-          }
-
-          // Convert date strings back to Date objects for session
-          if (state.session) {
-            state.session = {
-              ...state.session,
-              createdAt: new Date(state.session.createdAt),
-              lastActivity: new Date(state.session.lastActivity),
-              expiresAt: new Date(state.session.expiresAt),
-            };
-          }
-
-          // Convert lastActivity date string back to Date object
-          if (state.lastActivity) {
-            state.lastActivity = new Date(state.lastActivity);
-          }
-        }
-      },
     }
   )
 );

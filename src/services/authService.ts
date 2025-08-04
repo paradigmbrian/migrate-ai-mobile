@@ -21,7 +21,7 @@ export interface RegistrationData {
   password: string;
   firstName: string;
   lastName: string;
-  age?: number;
+  birthdate?: string;
   maritalStatus?: MaritalStatus;
   profession?: string;
   dependents?: number;
@@ -43,7 +43,7 @@ export interface RegistrationData {
 class AuthService {
   private static instance: AuthService;
   private sessionTimeout = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
-  private baseUrl = 'http://localhost:8000/api/v1';
+  private baseUrl = 'http://192.168.86.250:8000/api/v1';
 
   private constructor() {}
 
@@ -79,23 +79,20 @@ class AuthService {
         firstName: data.user.first_name,
         lastName: data.user.last_name,
         email: data.user.email,
-        age: data.user.age || 30,
-        maritalStatus: (data.user.marital_status as MaritalStatus) || 'single',
-        profession: data.user.profession || 'Software Engineer',
-        dependents: data.user.dependents || 0,
+        birthdate: data.user.birthdate,
         originCountry: {
-          code: data.user.origin_country_code || '',
+          code: '',
           name: '',
           flag: '',
           region: '',
         },
         destinationCountry: {
-          code: data.user.destination_country_code || '',
+          code: '',
           name: '',
           flag: '',
           region: '',
         },
-        reasonForMoving: data.user.reason_for_moving || '',
+        reasonForMoving: '',
         createdAt: new Date(data.user.created_at),
         updatedAt: new Date(data.user.updated_at),
       };
@@ -107,6 +104,12 @@ class AuthService {
         expiresAt: new Date(Date.now() + this.sessionTimeout),
         isActive: true,
       };
+
+      console.log('🔑 Login successful, token stored:', {
+        tokenLength: data.access_token?.length,
+        tokenStart: data.access_token?.substring(0, 20) + '...',
+        sessionId: session.sessionId?.substring(0, 20) + '...',
+      });
 
       return {
         user,
@@ -135,21 +138,27 @@ class AuthService {
    * Create a new user account using backend API
    */
   async createAccount(userData: RegistrationData): Promise<AuthResult> {
+    console.log('🔵 authService.createAccount called');
+    console.log('📤 User data to send:', userData);
+
     try {
       // Transform camelCase to snake_case for backend
       const backendData = {
-        email: userData.email,
-        password: userData.password,
         first_name: userData.firstName,
         last_name: userData.lastName,
-        age: userData.age,
+        birthdate: userData.birthdate,
         marital_status: userData.maritalStatus,
         profession: userData.profession,
         dependents: userData.dependents,
-        origin_country_code: userData.originCountry?.code,
-        destination_country_code: userData.destinationCountry?.code,
-        reason_for_moving: userData.reasonForMoving,
+        email: userData.email,
+        password: userData.password,
+        origin_country_code: userData.originCountry?.code || '',
+        destination_country_code: userData.destinationCountry?.code || '',
+        reason_for_moving: userData.reasonForMoving || '',
       };
+
+      console.log('🔄 Transformed data for backend:', backendData);
+      console.log('🌐 Making request to:', `${this.baseUrl}/auth/register`);
 
       const response = await fetch(`${this.baseUrl}/auth/register`, {
         method: 'POST',
@@ -159,11 +168,42 @@ class AuthService {
         body: JSON.stringify(backendData),
       });
 
+      console.log('📥 Response status:', response.status);
+      console.log('📥 Response headers:', response.headers);
+
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        const errorText = await response.text();
+        console.log('❌ Response not ok, error text:', errorText);
+
+        let errorData;
+        try {
+          errorData = JSON.parse(errorText);
+        } catch (e) {
+          errorData = { detail: errorText };
+        }
+
+        console.log('❌ Parsed error data:', errorData);
+
+        const authError: AuthError = {
+          code: 'REGISTRATION_FAILED',
+          message: errorData.detail || `HTTP error! status: ${response.status}`,
+          details: {
+            status: response.status,
+            statusText: response.statusText,
+            errorData,
+          },
+        };
+
+        return {
+          user: {} as UserProfile,
+          session: {} as SessionData,
+          success: false,
+          error: authError,
+        };
       }
 
       const data = await response.json();
+      console.log('✅ Response data:', data);
 
       // Transform backend response to our format
       const user: UserProfile = {
@@ -171,7 +211,7 @@ class AuthService {
         firstName: data.user.first_name,
         lastName: data.user.last_name,
         email: data.user.email,
-        age: data.user.age || 30,
+        birthdate: data.user.birthdate,
         maritalStatus: (data.user.marital_status as MaritalStatus) || 'single',
         profession: data.user.profession || 'Software Engineer',
         dependents: data.user.dependents || 0,
@@ -192,6 +232,8 @@ class AuthService {
         updatedAt: new Date(data.user.updated_at),
       };
 
+      console.log('🔄 Transformed user data:', user);
+
       const session: SessionData = {
         sessionId: data.access_token,
         createdAt: new Date(),
@@ -200,15 +242,24 @@ class AuthService {
         isActive: true,
       };
 
+      console.log('✅ Account creation successful, returning result');
+
       return {
         user,
         session,
         success: true,
       };
     } catch (error) {
+      console.error('💥 authService.createAccount error:', error);
+      console.error('💥 Error details:', {
+        message: error instanceof Error ? error.message : 'Unknown error',
+        stack: error instanceof Error ? error.stack : 'No stack trace',
+        error: error,
+      });
+
       const authError: AuthError = {
         code: 'REGISTRATION_FAILED',
-        message: 'Registration failed. Please try again.',
+        message: 'Failed to create account. Please try again.',
         details: {
           error: error instanceof Error ? error.message : 'Unknown error',
         },
@@ -247,7 +298,7 @@ class AuthService {
         firstName: data.user.first_name,
         lastName: data.user.last_name,
         email: data.user.email,
-        age: data.user.age || 30,
+        birthdate: data.user.birthdate,
         maritalStatus: (data.user.marital_status as MaritalStatus) || 'single',
         profession: data.user.profession || 'Software Engineer',
         dependents: data.user.dependents || 0,

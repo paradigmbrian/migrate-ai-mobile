@@ -4,7 +4,7 @@ export interface UserProfile {
   email: string;
   firstName: string;
   lastName: string;
-  age?: number;
+  birthdate?: string;
   maritalStatus?: MaritalStatus;
   profession?: string;
   dependents?: number;
@@ -96,7 +96,7 @@ export interface OnboardingFormData {
   firstName: string;
   lastName: string;
   email: string;
-  age?: number;
+  birthdate?: string;
   maritalStatus?: MaritalStatus;
   profession?: string;
   dependents?: number;

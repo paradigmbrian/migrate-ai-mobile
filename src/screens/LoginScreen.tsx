@@ -8,8 +8,13 @@ import { useUserStore } from '../stores/userStore';
 
 const LoginScreen: React.FC = () => {
   const navigation = useNavigation();
-  const { user, isAuthenticated, setUser, setAuthenticating, clearAuthError } =
-    useUserStore();
+  const {
+    user,
+    isAuthenticated,
+    setUserAndSession,
+    setAuthenticating,
+    clearAuthError,
+  } = useUserStore();
   const [isLoading, setIsLoading] = useState(false);
   const [isDemoLoading, setIsDemoLoading] = useState(false);
   const [email, setEmail] = useState('');
@@ -29,6 +34,7 @@ const LoginScreen: React.FC = () => {
       return;
     }
 
+    console.log('🔵 LoginScreen.handleLogin called');
     setIsLoading(true);
     clearAuthError();
 
@@ -36,19 +42,27 @@ const LoginScreen: React.FC = () => {
       setAuthenticating(true);
 
       const result = await authService.login({ email, password });
+      console.log('📥 Login result:', {
+        success: result.success,
+        hasUser: !!result.user,
+        hasSession: !!result.session,
+        sessionId: result.session?.sessionId?.substring(0, 20) + '...',
+      });
 
       if (result.success) {
-        setUser(result.user);
+        console.log('✅ Login successful, calling setUserAndSession');
+        setUserAndSession(result.user, result.session);
         navigation.navigate('Main' as never);
       } else {
+        console.log('❌ Login failed:', result.error);
         Alert.alert(
           'Login Failed',
           result.error?.message || 'Login failed. Please try again.'
         );
       }
     } catch (error) {
+      console.error('💥 Login error:', error);
       Alert.alert('Error', 'Failed to log in. Please try again.');
-      console.error('Login error:', error);
     } finally {
       setIsLoading(false);
       setAuthenticating(false);
@@ -65,7 +79,7 @@ const LoginScreen: React.FC = () => {
       const result = await authService.demoLogin();
 
       if (result.success) {
-        setUser(result.user);
+        setUserAndSession(result.user, result.session);
         navigation.navigate('Main' as never);
       } else {
         Alert.alert(

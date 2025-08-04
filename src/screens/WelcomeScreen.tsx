@@ -8,7 +8,8 @@ import { useUserStore } from '../stores/userStore';
 
 const WelcomeScreen: React.FC = () => {
   const navigation = useNavigation();
-  const { setUser, setAuthenticating, clearAuthError } = useUserStore();
+  const { setUserAndSession, setAuthenticating, clearAuthError, clearAllData } =
+    useUserStore();
 
   const handleSignUp = () => {
     navigation.navigate('AccountCreation' as never);
@@ -26,7 +27,7 @@ const WelcomeScreen: React.FC = () => {
       const result = await authService.demoLogin();
 
       if (result.success) {
-        setUser(result.user);
+        setUserAndSession(result.user, result.session);
         navigation.navigate('Main' as never);
       } else {
         Alert.alert(
@@ -43,6 +44,11 @@ const WelcomeScreen: React.FC = () => {
     } finally {
       setAuthenticating(false);
     }
+  };
+
+  const handleClearData = () => {
+    clearAllData();
+    Alert.alert('Debug', 'All stored data cleared. Please restart the app.');
   };
 
   return (
@@ -133,6 +139,15 @@ const WelcomeScreen: React.FC = () => {
           containerStyle={styles.demoButton}
           titleStyle={styles.demoButtonText}
         />
+
+        {/* Debug button - remove in production */}
+        <Button
+          title="🧹 Clear Stored Data (Debug)"
+          type="clear"
+          onPress={handleClearData}
+          containerStyle={styles.debugButton}
+          titleStyle={styles.debugButtonText}
+        />
       </View>
     </ScrollView>
   );
@@ -220,6 +235,13 @@ const styles = StyleSheet.create({
   },
   demoButtonText: {
     color: theme.colors.primary,
+    fontWeight: '600',
+  },
+  debugButton: {
+    marginTop: 16,
+  },
+  debugButtonText: {
+    color: theme.colors.error,
     fontWeight: '600',
   },
 });

@@ -7,6 +7,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
+    "scheme": "migrateai",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
@@ -24,6 +25,13 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "GOOGLE_WEB_CLIENT_ID": "308754127812-pormbm0pkb8j48ntomc1ov4f2frifq4r.apps.googleusercontent.com",
+      "COGNITO_USER_POOL_ID": "us-east-1_WwRcEUTPK",
+      "COGNITO_CLIENT_ID": "6ua29lb1du929vuaqllsk2b5tp",
+      "API_BASE_URL": "http://192.168.86.250:8000/api/v1",
+      "NODE_ENV": "development"
     }
   }
 }

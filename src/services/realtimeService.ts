@@ -86,6 +86,7 @@ class RealtimeService {
 
     try {
       this.connectionStatus.syncInProgress = true;
+      console.log('🔄 Starting profile sync...');
 
       const response = await fetch(`${this.baseUrl}/users/profile`, {
         method: 'GET',
@@ -99,6 +100,8 @@ class RealtimeService {
         const profileData = await response.json();
         this.connectionStatus.lastSync = new Date();
 
+        console.log('✅ Profile sync successful');
+
         // Notify listeners of profile sync
         this.notifyListeners(
           'profile_sync',
@@ -111,9 +114,19 @@ class RealtimeService {
 
         // Process any pending changes
         await this.processPendingChanges(token);
+      } else {
+        console.warn('⚠️ Profile sync failed:', response.status);
+        this.connectionStatus.isOnline = false;
+        this.notifyListeners(
+          'connection_status',
+          {
+            status: this.connectionStatus,
+          },
+          userId
+        );
       }
     } catch (error) {
-      console.error('Sync failed:', error);
+      console.error('❌ Profile sync error:', error);
       this.connectionStatus.isOnline = false;
       this.notifyListeners(
         'connection_status',

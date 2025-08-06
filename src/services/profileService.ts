@@ -5,6 +5,7 @@ export interface ProfileUpdateData {
   firstName?: string;
   lastName?: string;
   birthdate?: string;
+  email?: string;
 }
 
 // Profile status interface

@@ -70,6 +70,7 @@ const LoginScreen: React.FC = () => {
   };
 
   const handleDemoLogin = async () => {
+    console.log('🔵 LoginScreen.handleDemoLogin called');
     setIsDemoLoading(true);
     clearAuthError();
 
@@ -77,22 +78,29 @@ const LoginScreen: React.FC = () => {
       setAuthenticating(true);
 
       const result = await authService.demoLogin();
+      console.log('📥 Demo login result:', {
+        success: result.success,
+        hasUser: !!result.user,
+        hasSession: !!result.session,
+      });
 
       if (result.success) {
+        console.log('✅ Demo login successful, calling setUserAndSession');
         setUserAndSession(result.user, result.session);
         navigation.navigate('Main' as never);
       } else {
+        console.log('❌ Demo login failed:', result.error);
         Alert.alert(
           'Demo Login Failed',
           result.error?.message || 'Demo login failed. Please try again.'
         );
       }
     } catch (error) {
+      console.error('💥 Demo login error:', error);
       Alert.alert(
         'Error',
         'Failed to log in with demo account. Please try again.'
       );
-      console.error('Demo login error:', error);
     } finally {
       setIsDemoLoading(false);
       setAuthenticating(false);
@@ -106,7 +114,7 @@ const LoginScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <Card containerStyle={styles.card}>
-        <Card.Title style={styles.title}>Welcome to Migrate</Card.Title>
+        <Card.Title style={styles.title}>Welcome Back</Card.Title>
         <Card.Divider />
 
         <Input
@@ -116,14 +124,9 @@ const LoginScreen: React.FC = () => {
           autoCapitalize="none"
           keyboardType="email-address"
           leftIcon={
-            <Icon
-              name="email"
-              type="material"
-              size={20}
-              color={theme.colors.primary}
-            />
+            <Icon name="email" size={20} color={theme.colors.gray500} />
           }
-          containerStyle={styles.inputContainer}
+          disabled={isLoading || isDemoLoading}
         />
 
         <Input
@@ -131,44 +134,34 @@ const LoginScreen: React.FC = () => {
           value={password}
           onChangeText={setPassword}
           secureTextEntry
-          leftIcon={
-            <Icon
-              name="lock"
-              type="material"
-              size={20}
-              color={theme.colors.primary}
-            />
-          }
-          containerStyle={styles.inputContainer}
+          leftIcon={<Icon name="lock" size={20} color={theme.colors.gray500} />}
+          disabled={isLoading || isDemoLoading}
         />
 
         <Button
-          title={isLoading ? 'Signing In...' : 'Sign In'}
+          title="Sign In"
           onPress={handleLogin}
           loading={isLoading}
-          disabled={isLoading || isDemoLoading}
+          disabled={isDemoLoading}
           containerStyle={styles.buttonContainer}
         />
 
         <Text style={styles.orText}>or</Text>
 
         <Button
-          title={isDemoLoading ? 'Loading Demo...' : 'Try Demo'}
+          title="Try Demo Account"
           onPress={handleDemoLogin}
           loading={isDemoLoading}
-          disabled={isLoading || isDemoLoading}
+          disabled={isLoading}
           type="outline"
           containerStyle={styles.buttonContainer}
         />
 
         <View style={styles.signUpContainer}>
           <Text style={styles.signUpText}>Don't have an account? </Text>
-          <Button
-            title="Sign Up"
-            type="clear"
-            onPress={handleSignUpInstead}
-            titleStyle={styles.signUpButton}
-          />
+          <Text style={styles.signUpLink} onPress={handleSignUpInstead}>
+            Sign up
+          </Text>
         </View>
       </Card>
     </View>
@@ -221,7 +214,7 @@ const styles = StyleSheet.create({
     color: theme.colors.gray400,
     fontSize: 14,
   },
-  signUpButton: {
+  signUpLink: {
     color: theme.colors.primary,
     fontSize: 14,
     fontWeight: 'bold',

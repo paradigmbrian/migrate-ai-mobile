@@ -39,10 +39,14 @@ export const colors = {
   textSecondary: '#6B7280',
   textTertiary: '#9CA3AF',
   textInverse: '#FFFFFF',
+  text: '#111827', // Alias for textPrimary
 
   // Border colors
   border: '#E5E7EB',
   borderLight: '#F3F4F6',
+
+  // Shadow colors
+  shadow: '#000000',
 };
 
 export const typography = {
@@ -61,12 +65,29 @@ export const typography = {
     '3xl': 30,
     '4xl': 36,
   },
+  sizes: {
+    xs: 12,
+    sm: 14,
+    base: 16,
+    medium: 16, // Alias for base
+    lg: 18,
+    xl: 20,
+    '2xl': 24,
+    '3xl': 30,
+    '4xl': 36,
+  },
   lineHeight: {
     tight: 1.25,
     normal: 1.5,
     relaxed: 1.75,
   },
   fontWeight: {
+    normal: '400',
+    medium: '500',
+    semibold: '600',
+    bold: '700',
+  },
+  weights: {
     normal: '400',
     medium: '500',
     semibold: '600',
@@ -82,6 +103,10 @@ export const spacing = {
   xl: 32,
   '2xl': 48,
   '3xl': 64,
+  // Aliases for common usage
+  small: 8,
+  medium: 16,
+  large: 24,
 };
 
 export const borderRadius = {
@@ -91,6 +116,10 @@ export const borderRadius = {
   lg: 12,
   xl: 16,
   full: 9999,
+  // Alias for common usage
+  small: 4,
+  medium: 8,
+  large: 12,
 };
 
 export const shadows = {

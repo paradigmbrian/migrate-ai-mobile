@@ -1,6 +1,6 @@
 import { Button, Card, Input, Text } from '@rneui/themed';
 import React, { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { ProfileUpdateData } from '../services/profileService';
 
 interface ProfileEditFormProps {
@@ -8,6 +8,7 @@ interface ProfileEditFormProps {
     firstName: string;
     lastName: string;
     birthdate?: string;
+    email?: string;
   };
   onSave: (data: ProfileUpdateData) => Promise<void>;
   onCancel: () => void;
@@ -24,6 +25,7 @@ const ProfileEditForm: React.FC<ProfileEditFormProps> = ({
     firstName: initialData.firstName,
     lastName: initialData.lastName,
     birthdate: initialData.birthdate || '',
+    email: initialData.email || '',
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -45,6 +47,14 @@ const ProfileEditForm: React.FC<ProfileEditFormProps> = ({
       newErrors.lastName = 'Last name cannot exceed 100 characters';
     }
 
+    // Validate email
+    if (formData.email.trim()) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(formData.email)) {
+        newErrors.email = 'Please enter a valid email address';
+      }
+    }
+
     // Validate birthdate (optional but if provided, must be valid)
     if (formData.birthdate.trim()) {
       const birthdateRegex = /^\d{4}-\d{2}-\d{2}$/;
@@ -58,6 +68,19 @@ const ProfileEditForm: React.FC<ProfileEditFormProps> = ({
         if (birthDate < minDate || birthDate > currentDate) {
           newErrors.birthdate =
             'Birthdate must be between 1900 and current year';
+        } else {
+          // Check if user is at least 18 years old
+          let age = currentDate.getFullYear() - birthDate.getFullYear();
+          const monthDiff = currentDate.getMonth() - birthDate.getMonth();
+          if (
+            monthDiff < 0 ||
+            (monthDiff === 0 && currentDate.getDate() < birthDate.getDate())
+          ) {
+            age--;
+          }
+          if (age < 18) {
+            newErrors.birthdate = 'You must be at least 18 years old';
+          }
         }
       }
     }
@@ -76,6 +99,7 @@ const ProfileEditForm: React.FC<ProfileEditFormProps> = ({
         firstName: formData.firstName.trim(),
         lastName: formData.lastName.trim(),
         birthdate: formData.birthdate.trim() || undefined,
+        email: formData.email.trim() || undefined,
       };
 
       await onSave(updateData);
@@ -97,96 +121,124 @@ const ProfileEditForm: React.FC<ProfileEditFormProps> = ({
     );
   };
 
+  const clearFieldError = (field: string) => {
+    if (errors[field]) {
+      setErrors(prev => ({ ...prev, [field]: '' }));
+    }
+  };
+
   return (
-    <Card containerStyle={styles.card}>
-      <Card.Title style={styles.title}>Edit Profile</Card.Title>
+    <ScrollView style={styles.container}>
+      <Card containerStyle={styles.card}>
+        <Card.Title style={styles.title}>Edit Profile</Card.Title>
 
-      <View style={styles.form}>
-        <Input
-          label="First Name"
-          value={formData.firstName}
-          onChangeText={text => {
-            setFormData(prev => ({ ...prev, firstName: text }));
-            if (errors.firstName) {
-              setErrors(prev => ({ ...prev, firstName: '' }));
-            }
-          }}
-          errorMessage={errors.firstName}
-          disabled={isLoading}
-          autoCapitalize="words"
-          autoCorrect={false}
-        />
+        <View style={styles.form}>
+          <Input
+            label="First Name *"
+            value={formData.firstName}
+            onChangeText={text => {
+              setFormData(prev => ({ ...prev, firstName: text }));
+              clearFieldError('firstName');
+            }}
+            errorMessage={errors.firstName}
+            disabled={isLoading}
+            autoCapitalize="words"
+            autoCorrect={false}
+            containerStyle={styles.inputContainer}
+          />
 
-        <Input
-          label="Last Name"
-          value={formData.lastName}
-          onChangeText={text => {
-            setFormData(prev => ({ ...prev, lastName: text }));
-            if (errors.lastName) {
-              setErrors(prev => ({ ...prev, lastName: '' }));
-            }
-          }}
-          errorMessage={errors.lastName}
-          disabled={isLoading}
-          autoCapitalize="words"
-          autoCorrect={false}
-        />
+          <Input
+            label="Last Name *"
+            value={formData.lastName}
+            onChangeText={text => {
+              setFormData(prev => ({ ...prev, lastName: text }));
+              clearFieldError('lastName');
+            }}
+            errorMessage={errors.lastName}
+            disabled={isLoading}
+            autoCapitalize="words"
+            autoCorrect={false}
+            containerStyle={styles.inputContainer}
+          />
 
-        <Input
-          label="Birthdate (Optional)"
-          value={formData.birthdate}
-          onChangeText={text => {
-            setFormData(prev => ({ ...prev, birthdate: text }));
-            if (errors.birthdate) {
-              setErrors(prev => ({ ...prev, birthdate: '' }));
-            }
-          }}
-          errorMessage={errors.birthdate}
-          disabled={isLoading}
-          placeholder="YYYY-MM-DD"
-          keyboardType="numeric"
-          maxLength={10}
-        />
+          <Input
+            label="Email"
+            value={formData.email}
+            onChangeText={text => {
+              setFormData(prev => ({ ...prev, email: text }));
+              clearFieldError('email');
+            }}
+            errorMessage={errors.email}
+            disabled={isLoading}
+            autoCapitalize="none"
+            keyboardType="email-address"
+            containerStyle={styles.inputContainer}
+          />
 
-        <Text style={styles.helpText}>
-          Format: YYYY-MM-DD (e.g., 1990-01-15)
-        </Text>
-      </View>
+          <Input
+            label="Birthdate (Optional)"
+            value={formData.birthdate}
+            onChangeText={text => {
+              setFormData(prev => ({ ...prev, birthdate: text }));
+              clearFieldError('birthdate');
+            }}
+            errorMessage={errors.birthdate}
+            disabled={isLoading}
+            placeholder="YYYY-MM-DD"
+            keyboardType="numeric"
+            maxLength={10}
+            containerStyle={styles.inputContainer}
+          />
 
-      <View style={styles.buttonContainer}>
-        <Button
-          title="Cancel"
-          onPress={handleCancel}
-          type="outline"
-          buttonStyle={styles.cancelButton}
-          titleStyle={styles.cancelButtonText}
-          disabled={isLoading}
-        />
-        <Button
-          title={isLoading ? 'Saving...' : 'Save Changes'}
-          onPress={handleSave}
-          buttonStyle={styles.saveButton}
-          disabled={isLoading}
-          loading={isLoading}
-        />
-      </View>
-    </Card>
+          <Text style={styles.helpText}>
+            Format: YYYY-MM-DD (e.g., 1990-01-15). Must be 18+ years old.
+          </Text>
+        </View>
+
+        <View style={styles.buttonContainer}>
+          <Button
+            title="Cancel"
+            onPress={handleCancel}
+            type="outline"
+            buttonStyle={styles.cancelButton}
+            titleStyle={styles.cancelButtonText}
+            disabled={isLoading}
+          />
+          <Button
+            title={isLoading ? 'Saving...' : 'Save Changes'}
+            onPress={handleSave}
+            buttonStyle={styles.saveButton}
+            disabled={isLoading}
+            loading={isLoading}
+          />
+        </View>
+      </Card>
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F9FAFB', // Light background for the whole screen
+  },
   card: {
     borderRadius: 12,
-    marginHorizontal: 0,
+    marginHorizontal: 16,
     marginBottom: 16,
+    backgroundColor: '#FFFFFF', // White card background
   },
   title: {
     fontSize: 18,
     fontWeight: '600',
     marginBottom: 16,
+    color: '#1F2937', // Darker title color
   },
   form: {
     marginBottom: 20,
+  },
+  inputContainer: {
+    marginBottom: 12,
   },
   helpText: {
     fontSize: 12,

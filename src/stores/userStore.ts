@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import authService from '../services/authService';
 import { ProfileStatus, ProfileUpdateData } from '../services/profileService';
 import realtimeService, { ConnectionStatus } from '../services/realtimeService';
 import { OnboardingFormData, UserProfile } from '../types';
@@ -306,6 +307,19 @@ export const useUserStore = create<UserState>()(
       logout: async () => {
         // Stop real-time sync
         get().stopRealtimeSync();
+
+        // Call auth service logout with access token if available
+        const currentSession = get().session;
+        if (currentSession?.sessionId) {
+          try {
+            await authService.logout(currentSession.sessionId);
+          } catch (error) {
+            console.warn(
+              '⚠️ Auth service logout failed, but continuing with local cleanup:',
+              error
+            );
+          }
+        }
 
         set({
           user: null,

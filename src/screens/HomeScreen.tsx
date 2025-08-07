@@ -1,10 +1,10 @@
-import React from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
-import { Text, Card, Button, Icon } from '@rneui/themed';
 import { useNavigation } from '@react-navigation/native';
+import { Button, Card, Icon, Text } from '@rneui/themed';
+import React from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { MainScreenProps } from '../navigation/types';
-import { useUserStore } from '../stores/userStore';
 import { useChecklistStore } from '../stores/checklistStore';
+import { useUserStore } from '../stores/userStore';
 
 const HomeScreen: React.FC = () => {
   const navigation = useNavigation<MainScreenProps['navigation']>();
@@ -12,8 +12,8 @@ const HomeScreen: React.FC = () => {
   const { checklists, progressStats } = useChecklistStore();
 
   const handleCreateChecklist = () => {
-    // Navigate to onboarding to create a new checklist
-    navigation.navigate('Onboarding' as never);
+    // Navigate to checklists screen to create a new checklist
+    navigation.navigate('Checklists' as never);
   };
 
   const handleViewProgress = () => {

@@ -1,13 +1,12 @@
 import { Button, Card, Input, Text } from '@rneui/themed';
 import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { ProfileUpdateData } from '../services/profileService';
 
 interface ProfileEditFormProps {
   initialData: {
     firstName: string;
     lastName: string;
-    birthdate?: string;
     email?: string;
   };
   onSave: (data: ProfileUpdateData) => Promise<void>;
@@ -22,103 +21,37 @@ const ProfileEditForm: React.FC<ProfileEditFormProps> = ({
   isLoading = false,
 }) => {
   const [formData, setFormData] = useState({
-    firstName: initialData.firstName,
-    lastName: initialData.lastName,
-    birthdate: initialData.birthdate || '',
+    firstName: initialData.firstName || '',
+    lastName: initialData.lastName || '',
     email: initialData.email || '',
   });
-
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
 
-    // Validate first name
     if (!formData.firstName.trim()) {
       newErrors.firstName = 'First name is required';
-    } else if (formData.firstName.trim().length > 100) {
-      newErrors.firstName = 'First name cannot exceed 100 characters';
     }
 
-    // Validate last name
     if (!formData.lastName.trim()) {
       newErrors.lastName = 'Last name is required';
-    } else if (formData.lastName.trim().length > 100) {
-      newErrors.lastName = 'Last name cannot exceed 100 characters';
     }
 
-    // Validate email
-    if (formData.email.trim()) {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(formData.email)) {
-        newErrors.email = 'Please enter a valid email address';
-      }
-    }
-
-    // Validate birthdate (optional but if provided, must be valid)
-    if (formData.birthdate.trim()) {
-      const birthdateRegex = /^\d{4}-\d{2}-\d{2}$/;
-      if (!birthdateRegex.test(formData.birthdate)) {
-        newErrors.birthdate = 'Birthdate must be in YYYY-MM-DD format';
-      } else {
-        const birthDate = new Date(formData.birthdate);
-        const currentDate = new Date();
-        const minDate = new Date('1900-01-01');
-
-        if (birthDate < minDate || birthDate > currentDate) {
-          newErrors.birthdate =
-            'Birthdate must be between 1900 and current year';
-        } else {
-          // Check if user is at least 18 years old
-          let age = currentDate.getFullYear() - birthDate.getFullYear();
-          const monthDiff = currentDate.getMonth() - birthDate.getMonth();
-          if (
-            monthDiff < 0 ||
-            (monthDiff === 0 && currentDate.getDate() < birthDate.getDate())
-          ) {
-            age--;
-          }
-          if (age < 18) {
-            newErrors.birthdate = 'You must be at least 18 years old';
-          }
-        }
-      }
+    if (formData.email && !/\S+@\S+\.\S+/.test(formData.email)) {
+      newErrors.email = 'Please enter a valid email address';
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSave = async () => {
-    if (!validateForm()) {
-      return;
+  const handleInputChange = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    // Clear error when user starts typing
+    if (errors[field]) {
+      setErrors(prev => ({ ...prev, [field]: '' }));
     }
-
-    try {
-      const updateData: ProfileUpdateData = {
-        firstName: formData.firstName.trim(),
-        lastName: formData.lastName.trim(),
-        birthdate: formData.birthdate.trim() || undefined,
-        email: formData.email.trim() || undefined,
-      };
-
-      await onSave(updateData);
-    } catch (error) {
-      Alert.alert('Error', 'Failed to update profile. Please try again.', [
-        { text: 'OK' },
-      ]);
-    }
-  };
-
-  const handleCancel = () => {
-    Alert.alert(
-      'Cancel Changes',
-      'Are you sure you want to cancel? Your changes will be lost.',
-      [
-        { text: 'Continue Editing', style: 'cancel' },
-        { text: 'Cancel', style: 'destructive', onPress: onCancel },
-      ]
-    );
   };
 
   const clearFieldError = (field: string) => {
@@ -127,17 +60,34 @@ const ProfileEditForm: React.FC<ProfileEditFormProps> = ({
     }
   };
 
+  const handleSave = async () => {
+    if (!validateForm()) {
+      return;
+    }
+
+    try {
+      await onSave({
+        firstName: formData.firstName.trim(),
+        lastName: formData.lastName.trim(),
+        email: formData.email.trim() || undefined,
+      });
+    } catch (error) {
+      console.error('Profile update error:', error);
+    }
+  };
+
   return (
     <ScrollView style={styles.container}>
       <Card containerStyle={styles.card}>
-        <Card.Title style={styles.title}>Edit Profile</Card.Title>
+        <Text style={styles.title}>Edit Profile</Text>
+        <Text style={styles.subtitle}>Update your personal information</Text>
 
-        <View style={styles.form}>
+        <View style={styles.formSection}>
           <Input
             label="First Name *"
             value={formData.firstName}
             onChangeText={text => {
-              setFormData(prev => ({ ...prev, firstName: text }));
+              handleInputChange('firstName', text);
               clearFieldError('firstName');
             }}
             errorMessage={errors.firstName}
@@ -145,13 +95,14 @@ const ProfileEditForm: React.FC<ProfileEditFormProps> = ({
             autoCapitalize="words"
             autoCorrect={false}
             containerStyle={styles.inputContainer}
+            inputContainerStyle={styles.inputContainerStyle}
           />
 
           <Input
             label="Last Name *"
             value={formData.lastName}
             onChangeText={text => {
-              setFormData(prev => ({ ...prev, lastName: text }));
+              handleInputChange('lastName', text);
               clearFieldError('lastName');
             }}
             errorMessage={errors.lastName}
@@ -159,13 +110,14 @@ const ProfileEditForm: React.FC<ProfileEditFormProps> = ({
             autoCapitalize="words"
             autoCorrect={false}
             containerStyle={styles.inputContainer}
+            inputContainerStyle={styles.inputContainerStyle}
           />
 
           <Input
             label="Email"
             value={formData.email}
             onChangeText={text => {
-              setFormData(prev => ({ ...prev, email: text }));
+              handleInputChange('email', text);
               clearFieldError('email');
             }}
             errorMessage={errors.email}
@@ -173,43 +125,27 @@ const ProfileEditForm: React.FC<ProfileEditFormProps> = ({
             autoCapitalize="none"
             keyboardType="email-address"
             containerStyle={styles.inputContainer}
+            inputContainerStyle={styles.inputContainerStyle}
           />
-
-          <Input
-            label="Birthdate (Optional)"
-            value={formData.birthdate}
-            onChangeText={text => {
-              setFormData(prev => ({ ...prev, birthdate: text }));
-              clearFieldError('birthdate');
-            }}
-            errorMessage={errors.birthdate}
-            disabled={isLoading}
-            placeholder="YYYY-MM-DD"
-            keyboardType="numeric"
-            maxLength={10}
-            containerStyle={styles.inputContainer}
-          />
-
-          <Text style={styles.helpText}>
-            Format: YYYY-MM-DD (e.g., 1990-01-15). Must be 18+ years old.
-          </Text>
         </View>
 
         <View style={styles.buttonContainer}>
           <Button
+            title="Save Changes"
+            onPress={handleSave}
+            loading={isLoading}
+            disabled={isLoading}
+            buttonStyle={styles.saveButton}
+            titleStyle={styles.saveButtonText}
+          />
+
+          <Button
             title="Cancel"
-            onPress={handleCancel}
+            onPress={onCancel}
             type="outline"
+            disabled={isLoading}
             buttonStyle={styles.cancelButton}
             titleStyle={styles.cancelButtonText}
-            disabled={isLoading}
-          />
-          <Button
-            title={isLoading ? 'Saving...' : 'Save Changes'}
-            onPress={handleSave}
-            buttonStyle={styles.saveButton}
-            disabled={isLoading}
-            loading={isLoading}
           />
         </View>
       </Card>
@@ -231,14 +167,46 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '600',
-    marginBottom: 16,
+    marginBottom: 8,
     color: '#1F2937', // Darker title color
   },
-  form: {
+  subtitle: {
+    fontSize: 14,
+    color: '#6B7280',
+    marginBottom: 20,
+  },
+  formSection: {
     marginBottom: 20,
   },
   inputContainer: {
     marginBottom: 12,
+  },
+  inputContainerStyle: {
+    borderBottomWidth: 0, // Remove border
+    paddingBottom: 0, // Remove padding
+  },
+  inputLabel: {
+    fontSize: 14,
+    color: '#6B7280',
+    marginBottom: 4,
+  },
+  dateInputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+    backgroundColor: '#F9FAFB',
+  },
+  dateIcon: {
+    marginRight: 8,
+  },
+  dateInputText: {
+    fontSize: 16,
+    color: '#374151',
+    flex: 1,
   },
   helpText: {
     fontSize: 12,
@@ -269,6 +237,16 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingVertical: 12,
     backgroundColor: '#3B82F6',
+  },
+  saveButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  errorText: {
+    color: '#EF4444',
+    fontSize: 12,
+    marginTop: 4,
   },
 });
 

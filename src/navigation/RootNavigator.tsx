@@ -1,23 +1,23 @@
-import React from 'react';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Icon } from '@rneui/themed';
-import { RootStackParamList, MainTabParamList } from './types';
+import React from 'react';
+import { MainTabParamList, RootStackParamList } from './types';
 
 import ProtectedRoute from '../components/ProtectedRoute';
 
 // Screens
-import WelcomeScreen from '../screens/WelcomeScreen';
 import AccountCreationScreen from '../screens/AccountCreationScreen';
-import LoginScreen from '../screens/LoginScreen';
-import HomeScreen from '../screens/HomeScreen';
-import ChecklistsScreen from '../screens/ChecklistsScreen';
-import ProgressScreen from '../screens/ProgressScreen';
-import ProfileScreen from '../screens/ProfileScreen';
 import ChecklistDetailScreen from '../screens/ChecklistDetailScreen';
-import SettingsScreen from '../screens/SettingsScreen';
+import ChecklistsScreen from '../screens/ChecklistsScreen';
 import HelpScreen from '../screens/HelpScreen';
+import HomeScreen from '../screens/HomeScreen';
+import LoginScreen from '../screens/LoginScreen';
+import ProfileScreen from '../screens/ProfileScreen';
+import ProgressScreen from '../screens/ProgressScreen';
+import SettingsScreen from '../screens/SettingsScreen';
+import WelcomeScreen from '../screens/WelcomeScreen';
 
 const Stack = createStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();

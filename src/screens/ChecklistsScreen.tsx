@@ -1,7 +1,13 @@
-import React from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
-import { Text, Card, Button, Icon, FAB } from '@rneui/themed';
 import { useNavigation } from '@react-navigation/native';
+import { Button, Card, FAB, Icon, Text } from '@rneui/themed';
+import React from 'react';
+import {
+  Alert,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { MainScreenProps } from '../navigation/types';
 import { useChecklistStore } from '../stores/checklistStore';
 
@@ -10,7 +16,12 @@ const ChecklistsScreen: React.FC = () => {
   const { checklists } = useChecklistStore();
 
   const handleCreateChecklist = () => {
-    navigation.navigate('Onboarding' as never);
+    // TODO: Implement checklist creation flow
+    Alert.alert(
+      'Create Checklist',
+      'Checklist creation feature is coming soon!',
+      [{ text: 'OK' }]
+    );
   };
 
   const handleViewChecklist = (checklistId: string) => {

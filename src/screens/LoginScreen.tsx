@@ -127,6 +127,7 @@ const LoginScreen: React.FC = () => {
             <Icon name="email" size={20} color={theme.colors.gray500} />
           }
           disabled={isLoading || isDemoLoading}
+          inputContainerStyle={styles.inputContainerStyle}
         />
 
         <Input
@@ -136,6 +137,7 @@ const LoginScreen: React.FC = () => {
           secureTextEntry
           leftIcon={<Icon name="lock" size={20} color={theme.colors.gray500} />}
           disabled={isLoading || isDemoLoading}
+          inputContainerStyle={styles.inputContainerStyle}
         />
 
         <Button
@@ -218,6 +220,9 @@ const styles = StyleSheet.create({
     color: theme.colors.primary,
     fontSize: 14,
     fontWeight: 'bold',
+  },
+  inputContainerStyle: {
+    borderBottomWidth: 0,
   },
 });
 

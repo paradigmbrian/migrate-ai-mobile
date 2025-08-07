@@ -1,10 +1,10 @@
+import env from '../config/env';
 import { UserProfile } from '../types';
 
 // Profile update interface
 export interface ProfileUpdateData {
   firstName?: string;
   lastName?: string;
-  birthdate?: string;
   email?: string;
 }
 
@@ -25,7 +25,6 @@ export interface ProfileResponse {
   email: string;
   firstName: string;
   lastName: string;
-  birthdate?: string;
   onboardingComplete: boolean;
   lastLogin?: string;
   isActive: boolean;
@@ -36,7 +35,7 @@ export interface ProfileResponse {
 
 class ProfileService {
   private static instance: ProfileService;
-  private baseUrl = 'http://192.168.86.250:8000/api/v1';
+  private baseUrl = env.API_BASE_URL;
 
   private constructor() {}
 
@@ -84,7 +83,6 @@ class ProfileService {
       const backendData = {
         first_name: updates.firstName,
         last_name: updates.lastName,
-        birthdate: updates.birthdate,
       };
 
       const response = await fetch(`${this.baseUrl}/users/profile`, {

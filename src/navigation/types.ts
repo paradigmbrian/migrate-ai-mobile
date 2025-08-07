@@ -20,20 +20,7 @@ export type MainTabParamList = {
   Profile: undefined;
 };
 
-// Onboarding Flow
-export type OnboardingStackParamList = {
-  Welcome: undefined;
-  PersonalInfo: undefined;
-  MigrationDetails: undefined;
-  Review: undefined;
-};
-
 // Screen Props Types
-export interface OnboardingScreenProps {
-  navigation: any;
-  route: any;
-}
-
 export interface MainScreenProps {
   navigation: any;
   route: any;

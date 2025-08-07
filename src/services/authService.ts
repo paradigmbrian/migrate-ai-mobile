@@ -22,7 +22,6 @@ export interface RegistrationData {
   password: string;
   firstName: string;
   lastName: string;
-  birthdate?: string;
   maritalStatus?: MaritalStatus;
   profession?: string;
   dependents?: number;
@@ -88,7 +87,6 @@ class AuthService {
         firstName: data.user.first_name,
         lastName: data.user.last_name,
         email: data.user.email,
-        birthdate: data.user.birthdate,
         originCountry: {
           code: '',
           name: '',
@@ -107,10 +105,10 @@ class AuthService {
       };
 
       const session: SessionData = {
-        sessionId: data.session.access_token,
+        sessionId: data.access_token,
         createdAt: new Date(),
         lastActivity: new Date(),
-        expiresAt: new Date(Date.now() + data.session.expires_in * 1000),
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours from now
         isActive: true,
       };
 
@@ -150,7 +148,6 @@ class AuthService {
           password: userData.password,
           first_name: userData.firstName,
           last_name: userData.lastName,
-          birthdate: userData.birthdate,
           marital_status: userData.maritalStatus,
           profession: userData.profession,
           dependents: userData.dependents,
@@ -173,7 +170,6 @@ class AuthService {
         firstName: data.user.first_name,
         lastName: data.user.last_name,
         email: data.user.email,
-        birthdate: data.user.birthdate,
         originCountry: userData.originCountry || {
           code: '',
           name: '',
@@ -192,10 +188,10 @@ class AuthService {
       };
 
       const session: SessionData = {
-        sessionId: data.session.access_token,
+        sessionId: data.access_token,
         createdAt: new Date(),
         lastActivity: new Date(),
-        expiresAt: new Date(Date.now() + data.session.expires_in * 1000),
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours from now
         isActive: true,
       };
 
@@ -246,7 +242,6 @@ class AuthService {
         firstName: data.user.first_name,
         lastName: data.user.last_name,
         email: data.user.email,
-        birthdate: data.user.birthdate,
         originCountry: {
           code: '',
           name: '',
@@ -265,10 +260,10 @@ class AuthService {
       };
 
       const session: SessionData = {
-        sessionId: data.session.access_token,
+        sessionId: data.access_token,
         createdAt: new Date(),
         lastActivity: new Date(),
-        expiresAt: new Date(Date.now() + data.session.expires_in * 1000),
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours from now
         isActive: true,
       };
 

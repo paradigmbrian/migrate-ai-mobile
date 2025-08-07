@@ -1,4 +1,4 @@
-import { ProfileUpdateData } from './profileService';
+import env from '../config/env';
 
 // Import NetInfo with fallback
 let NetInfo: any = null;
@@ -9,7 +9,7 @@ try {
 }
 
 export interface RealtimeUpdate {
-  type: 'profile_update' | 'profile_sync' | 'connection_status';
+  type: 'connection_status';
   data: any;
   timestamp: Date;
   userId: string;
@@ -18,19 +18,17 @@ export interface RealtimeUpdate {
 export interface ConnectionStatus {
   isOnline: boolean;
   lastSync: Date | null;
-  pendingChanges: ProfileUpdateData[];
   syncInProgress: boolean;
 }
 
 class RealtimeService {
   private static instance: RealtimeService;
-  private baseUrl = 'http://192.168.86.250:8000/api/v1';
+  private baseUrl = env.API_BASE_URL;
   private syncInterval: NodeJS.Timeout | null = null;
   private listeners: Map<string, (update: RealtimeUpdate) => void> = new Map();
   private connectionStatus: ConnectionStatus = {
     isOnline: true,
     lastSync: null,
-    pendingChanges: [],
     syncInProgress: false,
   };
   private unsubscribeNetInfo: (() => void) | null = null;
@@ -54,13 +52,16 @@ class RealtimeService {
       this.stopSync();
     }
 
-    // Initial sync
-    this.performSync(userId, token);
+    // Validate token before starting sync
+    if (!token || token.length < 10) {
+      console.warn('⚠️ Invalid token provided for realtime sync, skipping...');
+      return;
+    }
 
-    // Set up periodic sync every 30 seconds
-    this.syncInterval = setInterval(() => {
-      this.performSync(userId, token);
-    }, 30000); // 30 seconds
+    console.log('🔄 Starting realtime sync for user:', userId);
+
+    // For now, just monitor connectivity
+    // Future: Add checklist sync here when needed
   }
 
   /**
@@ -70,124 +71,6 @@ class RealtimeService {
     if (this.syncInterval) {
       clearInterval(this.syncInterval);
       this.syncInterval = null;
-    }
-  }
-
-  /**
-   * Perform a sync operation
-   */
-  private async performSync(userId: string, token: string): Promise<void> {
-    if (
-      this.connectionStatus.syncInProgress ||
-      !this.connectionStatus.isOnline
-    ) {
-      return;
-    }
-
-    try {
-      this.connectionStatus.syncInProgress = true;
-      console.log('🔄 Starting profile sync...');
-
-      const response = await fetch(`${this.baseUrl}/users/profile`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (response.ok) {
-        const profileData = await response.json();
-        this.connectionStatus.lastSync = new Date();
-
-        console.log('✅ Profile sync successful');
-
-        // Notify listeners of profile sync
-        this.notifyListeners(
-          'profile_sync',
-          {
-            profile: profileData,
-            timestamp: new Date(),
-          },
-          userId
-        );
-
-        // Process any pending changes
-        await this.processPendingChanges(token);
-      } else {
-        console.warn('⚠️ Profile sync failed:', response.status);
-        this.connectionStatus.isOnline = false;
-        this.notifyListeners(
-          'connection_status',
-          {
-            status: this.connectionStatus,
-          },
-          userId
-        );
-      }
-    } catch (error) {
-      console.error('❌ Profile sync error:', error);
-      this.connectionStatus.isOnline = false;
-      this.notifyListeners(
-        'connection_status',
-        {
-          status: this.connectionStatus,
-        },
-        userId
-      );
-    } finally {
-      this.connectionStatus.syncInProgress = false;
-    }
-  }
-
-  /**
-   * Queue a profile update for sync
-   */
-  queueProfileUpdate(update: ProfileUpdateData): void {
-    this.connectionStatus.pendingChanges.push(update);
-    this.notifyListeners(
-      'profile_update',
-      {
-        pendingChanges: this.connectionStatus.pendingChanges,
-      },
-      'local'
-    );
-  }
-
-  /**
-   * Process pending changes when online
-   */
-  private async processPendingChanges(token: string): Promise<void> {
-    if (this.connectionStatus.pendingChanges.length === 0) {
-      return;
-    }
-
-    const changes = [...this.connectionStatus.pendingChanges];
-    this.connectionStatus.pendingChanges = [];
-
-    for (const change of changes) {
-      try {
-        const response = await fetch(`${this.baseUrl}/users/profile`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            first_name: change.firstName,
-            last_name: change.lastName,
-            birthdate: change.birthdate,
-          }),
-        });
-
-        if (!response.ok) {
-          // Re-queue failed changes
-          this.connectionStatus.pendingChanges.push(change);
-        }
-      } catch (error) {
-        console.error('Failed to sync change:', error);
-        this.connectionStatus.pendingChanges.push(change);
-      }
     }
   }
 
@@ -269,21 +152,23 @@ class RealtimeService {
   }
 
   /**
-   * Force a sync now
+   * Force a sync operation (placeholder for future use)
    */
   async forceSync(userId: string, token: string): Promise<void> {
-    await this.performSync(userId, token);
+    console.log('🔄 Force sync requested for user:', userId);
+    // Future: Implement checklist sync here
   }
 
   /**
-   * Clear pending changes
+   * Clear any pending changes (placeholder for future use)
    */
   clearPendingChanges(): void {
-    this.connectionStatus.pendingChanges = [];
+    console.log('🧹 Clearing pending changes');
+    // Future: Clear pending checklist changes
   }
 
   /**
-   * Cleanup resources
+   * Clean up resources
    */
   destroy(): void {
     this.stopSync();

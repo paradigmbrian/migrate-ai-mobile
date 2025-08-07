@@ -1,12 +1,12 @@
+import { Button, Icon, Input, Text } from '@rneui/themed';
 import React, { useState } from 'react';
 import {
-  View,
-  StyleSheet,
-  Modal,
   FlatList,
+  Modal,
+  StyleSheet,
   TouchableOpacity,
+  View,
 } from 'react-native';
-import { Input, Text, Icon, Button } from '@rneui/themed';
 import { Country } from '../types';
 
 interface CountryDropdownProps {
@@ -15,6 +15,7 @@ interface CountryDropdownProps {
   onSelect: (country: Country) => void;
   placeholder: string;
   leftIconName?: string;
+  error?: string;
 }
 
 const countries: Country[] = [
@@ -360,6 +361,7 @@ const CountryDropdown: React.FC<CountryDropdownProps> = ({
   onSelect,
   placeholder,
   leftIconName,
+  error,
 }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [searchText, setSearchText] = useState('');
@@ -399,6 +401,7 @@ const CountryDropdown: React.FC<CountryDropdownProps> = ({
           }
           editable={false}
           pointerEvents="none"
+          errorMessage={error}
         />
       </TouchableOpacity>
 

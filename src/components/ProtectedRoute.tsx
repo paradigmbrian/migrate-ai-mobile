@@ -1,30 +1,22 @@
-import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import { Text, Button } from '@rneui/themed';
 import { useNavigation } from '@react-navigation/native';
-import { useUserStore } from '../stores/userStore';
+import { Button, Text } from '@rneui/themed';
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
 import { theme } from '../constants/theme';
+import { useUserStore } from '../stores/userStore';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  requireOnboarding?: boolean;
   fallbackComponent?: React.ReactNode;
 }
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   children,
-  requireOnboarding = false,
   fallbackComponent,
 }) => {
   const navigation = useNavigation();
-  const {
-    user,
-    isAuthenticated,
-    isSessionValid,
-    isOnboardingComplete,
-    session,
-    authError,
-  } = useUserStore();
+  const { user, isAuthenticated, isSessionValid, session, authError } =
+    useUserStore();
 
   // Show loading state while checking authentication
   if (!isAuthenticated || !user) {
@@ -55,25 +47,6 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
           <Button
             title="Log In Again"
             onPress={() => navigation.navigate('Login' as never)}
-            containerStyle={styles.button}
-          />
-        </View>
-      )
-    );
-  }
-
-  // Show onboarding required message
-  if (requireOnboarding && !isOnboardingComplete) {
-    return (
-      fallbackComponent || (
-        <View style={styles.container}>
-          <Text style={styles.title}>Complete Your Profile</Text>
-          <Text style={styles.subtitle}>
-            Please complete your profile to continue
-          </Text>
-          <Button
-            title="Complete Profile"
-            onPress={() => navigation.navigate('AccountCreation' as never)}
             containerStyle={styles.button}
           />
         </View>

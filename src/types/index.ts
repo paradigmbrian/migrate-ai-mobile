@@ -4,7 +4,6 @@ export interface UserProfile {
   email: string;
   firstName: string;
   lastName: string;
-  birthdate?: string;
   maritalStatus?: MaritalStatus;
   profession?: string;
   dependents?: number;
@@ -66,15 +65,6 @@ export interface Checklist {
   updatedAt: Date;
 }
 
-// Navigation Types
-export type RootStackParamList = {
-  Onboarding: undefined;
-  Home: undefined;
-  Checklist: { checklistId: string };
-  Profile: undefined;
-  Settings: undefined;
-};
-
 // API Response Types
 export interface ApiResponse<T> {
   data: T;
@@ -89,19 +79,6 @@ export interface ApiError {
 }
 
 // Form Types
-export interface OnboardingFormData {
-  originCountry: string;
-  destinationCountry: string;
-  reasonForMoving: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  birthdate?: string;
-  maritalStatus?: MaritalStatus;
-  profession?: string;
-  dependents?: number;
-}
-
 // Moving Reason Types
 export interface MovingReason {
   id: string;
